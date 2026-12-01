@@ -12,8 +12,11 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Storm process mailing</title>
+<script>window.__stormErr = [];
+addEventListener('error', e => { if (e.target && e.target !== window && e.target.tagName !== 'SCRIPT') return; window.__stormErr.push((e.message || 'Erreur de chargement') + (e.filename ? ' (' + e.filename.split('/').pop() + (e.lineno ? ':' + e.lineno : '') + ')' : (e.target && e.target.src ? ' (' + e.target.src.split('/').pop() + ')' : ''))); const m = document.getElementById('loginMsg'); if (m) m.textContent = 'Problème technique : ' + window.__stormErr.join(' · '); }, true);
+addEventListener('unhandledrejection', e => { const r = e.reason; window.__stormErr.push(String((r && r.message) || r)); const m = document.getElementById('loginMsg'); if (m) m.textContent = 'Problème technique : ' + window.__stormErr.join(' · '); });</script>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -234,7 +237,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
   <label class="lab" for="lpass">Mot de passe</label><input type="password" id="lpass" autocomplete="current-password" minlength="6" required>
   <button class="btn main" data-mode="login">Se connecter</button>
   <button class="btn ghost" data-mode="signup">Créer mon compte (première fois)</button>
-  <p class="hint" id="loginMsg" role="status"></p></form></div>
+  <p class="hint" id="loginMsg" role="status"></p><p class="hint" id="loginDiag" style="font-size:12px;opacity:.7;margin:0">Version 4</p></form></div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Annuler</button></div>
 
 <script>
@@ -501,7 +504,7 @@ function toast(msg, onUndo){
 const link = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}">${u}</a>`);
 const toRich = T => '<div style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-size:13px;font-weight:normal;color:#000">' +
   T.map(t => typeof t === 'string' ? link(t) : t.v != null ? (t.m ? `<span style="background-color:#e3dbf7">${esc(t.v)}</span>` : link(t.v)) : esc(`[${t.p}]`)).join('').replace(/\n/g, '<br>') + '</div>';
-async function copyRich(T){
+async function copyRich(T, msgOk){
   const html = toRich(T), text = toText(T);
   try {
     await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([text], {type:'text/plain'})})]);
@@ -512,7 +515,7 @@ async function copyRich(T){
     sel.removeAllRanges(); d.remove();
     if (!ok) return copy(text, 'Texte');
   }
-  toast('Texte copié avec la mise en forme : colle-le dans Mail');
+  toast(msgOk || 'Texte copié avec la mise en forme : colle-le dans Mail');
 }
 async function copy(text, what){
   try { await navigator.clipboard.writeText(text); }
@@ -542,8 +545,8 @@ function winHTML(m, title){
     </div>
     <div class="body" id="pv-${m.key}"></div>
     <div class="acts">
-      <a class="btn main" id="mt-${m.key}" target="_blank" rel="noopener" data-open="${m.key}">Ouvrir dans Mail</a>
-      <button class="btn" data-copy="body" data-id="${m.key}" title="Copie le texte avec les mentions surlignées, à coller dans Mail">Copier le texte</button>
+      <a class="btn main" id="mt-${m.key}" target="_blank" rel="noopener" data-open="${m.key}">Ouvrir dans Mail <small style="font-weight:500;opacity:.85">+ copie</small></a>
+      <button class="btn" data-copy="body" data-id="${m.key}" title="Copie le texte avec les mentions surlignées, à coller dans Mail">Recopier le texte</button>
       <label class="sentbox"><input type="checkbox" data-sent="${m.key}" ${st.D.sent[m.key]?'checked':''}> Envoyé</label>
     </div></div>`;
 }
@@ -565,7 +568,7 @@ function renderVeille(){
         <button class="add" data-act="add" data-id="${v.id}">+ Ajouter un lien</button>
         <div class="status" id="stt-${v.id}"></div></div>`).join('')}
     </aside><div class="wall${M.length===1?' one':''}">${VON().map((v,i) => winHTML(M[i], `<span class="code">${v.code}</span>${esc(v.name)}`)).join('')}</div></div>
-    <p class="note">Si le bouton « Ouvrir dans Mail » ne réagit pas sur un appareil, utilise « Copier le texte » puis colle dans un nouveau mail.</p>`;
+    <p class="note">« Ouvrir dans Mail » remplit les destinataires et l’objet, et copie le texte mis en forme (Helvetica Neue 13, mentions en violet) : colle-le dans le mail avec ⌘V.</p>`;
 }
 function renderRH(){
   const a = APPROCHES.find(x => x.id === st.D.rh.appr) || APPROCHES[3];
@@ -720,7 +723,7 @@ function refresh(){
   for (const m of mails()){
     const pv = document.getElementById('pv-'+m.key); if (!pv) continue;
     pv.innerHTML = toHTML(m.T);
-    document.getElementById('mt-'+m.key).href = mailto(m.to, m.subj, toText(m.T), st.S.cc);
+    document.getElementById('mt-'+m.key).href = mailto(m.to, m.subj, '', st.S.cc);
     const ro = document.querySelector(`[data-to="${m.key}"]`);
     if (ro) { ro.textContent = m.to || 'Ajoute les adresses à gauche'; ro.style.color = m.to ? '' : 'var(--mute)'; }
     const s = document.getElementById('stt-'+m.key), miss = missing(m.T);
@@ -828,7 +831,7 @@ app.addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b) return;
   const id = b.dataset.id, act = b.dataset.act;
   if (b.dataset.open) { const m = mails().find(x => x.key === b.dataset.open);
-    if (missing(m.T)) toast('Attention : il reste des cases vides');
+    copyRich(m.T, missing(m.T) ? 'Attention : il reste des cases vides. Texte copié : colle-le dans le mail avec ⌘V' : 'Mail ouvert : clique dans le corps du mail et colle avec ⌘V');
     st.D.sent[m.key] = true; save(); setTimeout(() => { const c = app.querySelector(`[data-sent="${m.key}"]`); if (c) c.checked = true; refresh(); }, 300); return; }
   if (b.dataset.copy) { const m = mails().find(x => x.key === id);
     if (b.dataset.copy === 'body') copyRich(m.T); else if (b.dataset.copy === 'subj') copy(m.subj, 'Objet'); else copy(emails(m.to).join(', '), 'Destinataires'); return; }
@@ -886,7 +889,7 @@ render();
   const gate = $('#login'), form = $('#loginForm'), msg = $('#loginMsg');
   const url = String(cfg.url || '').trim().replace(/\/+$/, '').replace(/\/(rest|auth)\/v1$/, '');
   const key = String(cfg.key || '').trim();
-  if (!url || !key) { setSync(false); return; }
+  if (!url || !key) { setSync(false); $('#loginDiag').textContent = 'Version 4 · config.js vide ou illisible'; msg.textContent = 'La connexion n’est pas configurée : config.js est vide ou mal enregistré (il doit contenir url et key entre apostrophes, en texte brut).'; form.addEventListener('submit', e => e.preventDefault()); form.querySelectorAll('button[data-mode]').forEach(bt => bt.addEventListener('click', e => e.preventDefault())); return; }
   if (!window.supabase) { gate.hidden = false; msg.textContent = 'Le module de connexion ne s’est pas chargé. Vérifie ta connexion internet puis recharge la page.'; form.addEventListener('submit', e => { e.preventDefault(); location.reload(); }); return; }
   let sb;
   try { sb = window.supabase.createClient(url, key, {auth:{persistSession:true, autoRefreshToken:true}}); }
@@ -918,6 +921,14 @@ render();
     if (/api key|jwt|apikey/i.test(m)) return 'La clé (key) de config.js est refusée : copie la clé « anon public » dans Supabase > Project Settings > API.';
     return 'Erreur : ' + m;
   };
+  const diag = $('#loginDiag');
+  diag.textContent = 'Version 4 · projet ' + (url.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co$/i) ? url.split('//')[1].split('.')[0] : '⚠ adresse inhabituelle : ' + url) + ' · clé ' + (key.startsWith('eyJ') ? 'anon' : key.startsWith('sb_publishable_') ? 'publishable' : '⚠ format inconnu');
+  if (window.__stormErr && window.__stormErr.length) msg.textContent = 'Problème technique : ' + window.__stormErr.join(' · ');
+  form.querySelectorAll('button[data-mode]').forEach(bt => bt.addEventListener('click', ev => {
+    ev.preventDefault();
+    if (!form.reportValidity()) { msg.textContent = 'Remplis ton e-mail et ton mot de passe (6 caractères minimum).'; return; }
+    form.dispatchEvent(Object.assign(new Event('submit', {cancelable:true}), {submitter: bt}));
+  }));
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return; busy = true;
     const btns = form.querySelectorAll('button'); btns.forEach(x => x.disabled = true);
