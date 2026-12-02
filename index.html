@@ -705,13 +705,16 @@ function renderCats(){
 /* ====== VARIANTES DE COMMENTAIRES (Messages) ====== */
 const VARIANTES = {
   mgr: ['msg_com_type',
-    "Passionné(e) par le {techno} et les challenges techniques pointus ? Mon équipe recrute à {ville} : découvrez l'offre et venez coder avec nous !",
+    "Passionné(e) par {techno} et les challenges techniques pointus ? Mon équipe recrute à {ville} : découvrez l'offre et venez coder avec nous !",
     "Envie de mettre votre expertise {techno} au service de projets stimulants au sein de mon équipe ? Postulez dès maintenant pour nous rejoindre à {ville} !",
     "De beaux défis en {techno} vous attendent dans mon équipe à {ville}. Consultez l'offre et envoyez-nous votre candidature !"],
   rh1: ['msg_rh1',
-    "Ce poste basé à {ville} s’adresse à toutes celles et ceux qui aiment plonger au cœur du code. Parcourez l’offre via le lien et envoyez-nous votre candidature !",
-    "Envie de coder sur des projets concrets à {ville} ? Ce poste est ouvert à tous les profils passionnés : consultez le détail de l'offre et postulez dès maintenant !",
-    "À {ville}, nous recherchons des esprits curieux prêts à mettre les mains dans le code. Découvrez la fiche de poste complète en lien et rejoignez-nous !"],
+    "Ce poste basé à {ville} s’adresse à toutes celles et ceux qui aiment relever des défis techniques en {techno}. Parcourez l’offre via le lien et envoyez-nous votre candidature !",
+    "Envie de travailler sur des projets concrets en {techno}, à {ville} ? Ce poste est ouvert à tous les profils passionnés : consultez le détail de l'offre et postulez dès maintenant !",
+    "À {ville}, nous recherchons des esprits curieux qui ont envie de mettre leur expertise {techno} au service de la cybersécurité. Découvrez la fiche de poste complète en lien et rejoignez-nous !",
+    "Profil {techno} en quête d’un nouveau défi ? Notre équipe de {ville} n’attend plus que vous ! Toutes les infos sont dans l’offre en lien, n’hésitez pas à postuler.",
+    "Nouveau challenge en vue à {ville} ! Si vous maîtrisez {techno} et que la cybersécurité vous attire, foncez découvrir l’offre et postulez.",
+    "Et si votre prochaine mission en {techno} se jouait à {ville}, au cœur de la cybersécurité ? Lisez l’offre via le lien et tentez l’aventure avec nous !"],
   rh2: ['msg_rh2',
     "Prêt(e) à relever un nouveau défi dans la cybersécurité ? Au-delà de ce poste de {poste}, explorez l'ensemble de nos recrutements en cours chez Stormshield 👉 https://careers.stormshield.eu",
     "La cybersécurité vous passionne et vous cherchez votre prochaine aventure ? En parallèle de cette opportunité de {poste}, consultez toutes nos offres ouvertes chez Stormshield 👉 https://careers.stormshield.eu",
@@ -797,7 +800,7 @@ function renderMsg(){
       <div class="acts"><button class="btn main" data-act="mcopy" data-id="${w}">Copier le message</button></div></div>`;
   return `<div class="strip"><h2>Recrutement teams</h2><button class="btn" data-act="newmsg">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
-      <div class="grp"><h3>Post</h3><p class="hint">Le même lien et la même ville pour les deux messages.</p>
+      <div class="grp"><h3>Post</h3><p class="hint">Le même lien pour les deux messages. La techno et la ville remplissent les commentaires du manager et de RH-1.</p>
         <label class="lab" for="mlink">Lien du post LinkedIn</label>
         <input type="url" id="mlink" inputmode="url" data-k="mlink" value="${esc(M.link)}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">
         <div class="two-col" style="margin-top:8px"><div><label class="lab" for="mtech">Techno</label><input type="text" id="mtech" data-k="mtech" value="${esc(M.techno)}" placeholder="C/C++"></div>
@@ -810,7 +813,7 @@ function renderMsg(){
         <div><label class="lab" for="mposte">Offre de … (RH-2, RH-3)</label><input type="text" id="mposte" data-k="mposte" value="${esc(M.poste)}" placeholder="développeur C/C++"></div></div>
         ${M.b.items.map((it, i) => `<div class="person mgr" style="margin-top:10px">
           <input type="text" list="dl-contacts" autocomplete="off" data-k="mwho" data-id="b" data-i="${i}" value="${esc(it.who)}" placeholder="RH-${i + 1}${i === 0 ? ' · en charge de l’offre' : ''} (pour le @)" aria-label="RH ${i + 1}">
-          ${vchips('mvar', 'b', i, (it.com || '').trim() ? -1 : (it.var || 0))}
+          ${vchips('mvar', 'b', i, (it.com || '').trim() ? -1 : (it.var || 0), i === 0 ? ['Type','1','2','3','4','5','6'] : undefined)}
           <textarea data-k="mcom" data-id="b" data-i="${i}" placeholder="Vide = variante choisie ci-dessus" aria-label="Commentaire RH ${i + 1}">${esc(it.com)}</textarea>
           <button class="add" data-act="mfill" data-id="b" data-i="${i}" style="margin:0">✎ Modifier cette variante</button></div>`).join('')}
       </div>
