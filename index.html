@@ -732,12 +732,12 @@ const varTokens = (kind, n, vars) => n ? fillStr(VARIANTES[kind][n], vars) : fil
 const msgVars = M => ({techno: f(M.techno, 'techno'), ville: f(M.ville, 'ville'), accroche: f(M.accroche, 'accroche'), poste: f(M.poste, 'intitulé du poste')});
 const TEAM_VARIANTES = [["Envie d'écrire la suite de votre parcours avec nous ? Venez jeter un œil à nos postes ouverts chez Stormshield 👉 https://careers.stormshield.eu 🙌", "Prêt pour un nouveau chapitre professionnel ? On a plein de beaux projets qui vous attendent chez Stormshield 👉 https://careers.stormshield.eu 🙌", "À la recherche d'une nouvelle aventure humaine et pro ? Découvrez toutes nos opportunités chez Stormshield par ici 👉 https://careers.stormshield.eu 🙌", "Envie de rejoindre une entreprise où il fait bon évoluer ? Parcourez l'ensemble de nos offres chez Stormshield 👉 https://careers.stormshield.eu 🙌", "Et si votre prochain défi se trouvait chez nous ? Retrouvez tous nos postes ouverts chez Stormshield juste ici 👉 https://careers.stormshield.eu 🙌"], ["Envie de partager le quotidien d'une équipe bienveillante et passionnée par la Cyber ? Découvrez nos offres par ici : https://careers.stormshield.eu 👏", "La Cyber vous anime et vous cherchez un collectif soudé pour avancer ? Explorez toutes nos opportunités actuelles : https://careers.stormshield.eu 👏", "Vous souhaitez relever de beaux défis Cyber dans une super ambiance d'équipe ? Retrouvez nos recrutements en cours ici : https://careers.stormshield.eu 👏", "Prêt à apporter votre pierre à l'édifice sur des sujets Cyber avec des collègues au top ? Nos offres sont juste ici : https://careers.stormshield.eu 👏", "Envie d'allier expertise Cyber et esprit d'équipe au quotidien ? Parcourez toutes nos opportunités actuelles : https://careers.stormshield.eu 👏"], ["Curieux de voir ce qui se prépare chez nous ? Faites un tour sur nos offres actuelles par ici : https://careers.stormshield.eu 👏", "Envie de découvrir nos coulisses et les postes ouverts en ce moment ? Rendez-vous sur https://careers.stormshield.eu 👏", "On recrute ! Venez explorer toutes nos opportunités du moment sur https://careers.stormshield.eu 👏", "À la recherche d'un nouveau terrain de jeu professionnel ? Découvrez tous nos postes à pourvoir sur https://careers.stormshield.eu 👏", "Et si on travaillait ensemble ? Retrouvez l'ensemble de nos offres actuelles sur https://careers.stormshield.eu 👏"]];
 const TEAM_VARS = {techno: 'C/C++', ville: 'Lyon', accroche: 'mettre les mains dans le code', poste: '[intitulé du poste]'};
-const vchips = (act, id, i, cur, labels = ['Type','1','2','3']) => `<div class="vchips" role="group" aria-label="Variante du commentaire"><span>Variante</span>${labels.map((l, n) => `<button data-act="${act}" ${id ? `data-id="${id}" ` : ''}data-i="${i}" data-n="${n}" aria-pressed="${cur === n}">${l}</button>`).join('')}</div>`;
+const vchips = (act, id, i, cur, labels = ['1','2','3'], base = 1) => `<div class="vchips" role="group" aria-label="Variante du commentaire"><span>Variante</span>${labels.map((l, n) => `<button data-act="${act}" ${id ? `data-id="${id}" ` : ''}data-i="${i}" data-n="${n + base}" aria-pressed="${cur === n + base}">${l}</button>`).join('')}</div>`;
 function msgT(which){
   if (which === 'b') return msgTeam();
   const M = st.D.msg, q = M[which];
   const coms = q.items.map((it, i) => { const c = (it.com || '').trim(), who = which === 'a' ? '' : (it.who || '').trim();
-    const body = c ? [{v: c}] : i === 0 ? varTokens('mgr', it.var || 0, msgVars(M)) : null;
+    const body = c ? [{v: c}] : i === 0 ? varTokens('mgr', it.var || 1, msgVars(M)) : null;
     if (!body && !who) return null;
     return [...(who ? [{v: '@' + who, m: true}, ' : '] : []), ...(body || [{p: 'commentaire'}])]; }).filter(Boolean);
   const list = coms.length === 1 ? coms[0] : coms.flatMap((c, i) => [...(i ? ['\n'] : []), '- ', ...c]);
@@ -750,7 +750,7 @@ function msgTeam(){
   const vars = msgVars(M);
   const blocks = M.b.items.map((it, i) => { const c = (it.com || '').trim(), who = (it.who || '').trim();
     return [who ? {v: '@' + who, m: true} : {p: '@RH-' + (i + 1), m: true}, ' :\nProposition de commentaire pour toi :\n',
-      ...(c ? [{v: c}] : varTokens(['rh1','rh2','rh3'][i], it.var || 0, vars))];
+      ...(c ? [{v: c}] : varTokens(['rh1','rh2','rh3'][i], it.var || 1, vars))];
   });
   const auteur = (M.auteur || '').trim() || (st.S.me || '').trim();
   return fill('msg_team', {auteur: f(auteur, 'ton prénom'), lien: f(M.link, 'lien LinkedIn'),
@@ -777,7 +777,7 @@ function renderTeam(){
       <div class="grp"><h3>RH mentionnés</h3><p class="hint">Un nom et un commentaire pour chacun : choisis une variante puis retouche le texte si besoin.</p>
         ${M.items.map((it, i) => `<div class="person mgr" style="margin-top:10px">
           <input type="text" list="dl-contacts" autocomplete="off" data-k="twho" data-i="${i}" value="${esc(it.who)}" placeholder="RH-${i + 1} (nom pour le @)" aria-label="RH ${i + 1}">
-          ${vchips('tvar', '', i, it.var == null ? -1 : it.var, ['1','2','3','4','5'])}
+          ${vchips('tvar', '', i, it.var == null ? -1 : it.var, ['1','2','3','4','5'], 0)}
           <textarea data-k="tcom" data-i="${i}" placeholder="Commentaire pour RH-${i + 1}" aria-label="Commentaire RH ${i + 1}">${esc(it.com)}</textarea></div>`).join('')}
       </div>
     </aside><div class="wall one"><div class="win"><div class="wt">Message · team RH</div>
@@ -792,7 +792,7 @@ function renderMsg(){
       <input type="text" id="mn-${w}" list="dl-contacts" autocomplete="off" data-k="mname" data-id="${w}" value="${esc(q.name)}" placeholder="Prénom">
       ${q.items.map((it, i) => `<div class="person mgr" style="margin-top:10px">
         ${w === 'a' ? '' : `<input type="text" list="dl-contacts" autocomplete="off" data-k="mwho" data-id="${w}" data-i="${i}" value="${esc(it.who)}" placeholder="Personne à mentionner${n > 1 ? ' ' + (i + 1) : ''} (pour le @)" aria-label="Mention ${i + 1}">`}
-        ${i === 0 ? vchips('mvar', w, 0, (it.com || '').trim() ? -1 : (it.var || 0)) : ''}
+        ${i === 0 ? vchips('mvar', w, 0, (it.com || '').trim() ? -1 : (it.var || 1)) : ''}
         <textarea data-k="mcom" data-id="${w}" data-i="${i}" placeholder="${i === 0 ? 'Vide = variante choisie ci-dessus (techno et ville remplies)' : 'Commentaire (facultatif)'}" aria-label="Commentaire ${i + 1}">${esc(it.com)}</textarea>
         ${i === 0 ? `<button class="add" data-act="mfill" data-id="${w}" data-i="0" style="margin:0">✎ Modifier cette variante</button>` : ''}</div>`).join('')}</div>`; };
   const win = (w, title) => `<div class="win"><div class="wt">${title}</div>
@@ -800,20 +800,20 @@ function renderMsg(){
       <div class="acts"><button class="btn main" data-act="mcopy" data-id="${w}">Copier le message</button></div></div>`;
   return `<div class="strip"><h2>Recrutement teams</h2><button class="btn" data-act="newmsg">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
-      <div class="grp"><h3>Post</h3><p class="hint">Le même lien pour les deux messages. La techno et la ville remplissent les commentaires du manager et de RH-1.</p>
+      <div class="grp"><h3>Post</h3><p class="hint">Remplis ces cases une fois : elles complètent automatiquement tous les commentaires.</p>
         <label class="lab" for="mlink">Lien du post LinkedIn</label>
         <input type="url" id="mlink" inputmode="url" data-k="mlink" value="${esc(M.link)}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">
         <div class="two-col" style="margin-top:8px"><div><label class="lab" for="mtech">Techno</label><input type="text" id="mtech" data-k="mtech" value="${esc(M.techno)}" placeholder="C/C++"></div>
-        <div><label class="lab" for="mville">Ville</label><input type="text" id="mville" data-k="mville" value="${esc(M.ville)}" placeholder="Lyon"></div></div></div>
+        <div><label class="lab" for="mville">Ville</label><input type="text" id="mville" data-k="mville" value="${esc(M.ville)}" placeholder="Lyon"></div></div>
+        <label class="lab" for="mposte" style="margin-top:8px">Offre de … (RH-2, RH-3)</label><input type="text" id="mposte" data-k="mposte" value="${esc(M.poste)}" placeholder="développeur C/C++"></div>
       ${block('a', 'Message 1 · manager', 1)}
       <div class="grp"><h3>Message 2 · équipe RH</h3><p class="hint">« Bonjour à tous », avec une proposition de commentaire par RH mentionné.</p>
         <label class="lab" for="mauteur">Publié par</label>
         <input type="text" id="mauteur" data-k="mauteur" value="${esc(M.auteur)}" placeholder="${esc((st.S.me || '').trim() || 'Ton prénom')}" autocomplete="off">
-        <div class="two-col" style="margin-top:8px"><div><label class="lab" for="maccr">Accroche (RH-1)</label><input type="text" id="maccr" data-k="maccr" value="${esc(M.accroche)}" placeholder="mettre les mains dans le code"></div>
-        <div><label class="lab" for="mposte">Offre de … (RH-2, RH-3)</label><input type="text" id="mposte" data-k="mposte" value="${esc(M.poste)}" placeholder="développeur C/C++"></div></div>
+        
         ${M.b.items.map((it, i) => `<div class="person mgr" style="margin-top:10px">
           <input type="text" list="dl-contacts" autocomplete="off" data-k="mwho" data-id="b" data-i="${i}" value="${esc(it.who)}" placeholder="RH-${i + 1}${i === 0 ? ' · en charge de l’offre' : ''} (pour le @)" aria-label="RH ${i + 1}">
-          ${vchips('mvar', 'b', i, (it.com || '').trim() ? -1 : (it.var || 0), i === 0 ? ['Type','1','2','3','4','5','6'] : undefined)}
+          ${vchips('mvar', 'b', i, (it.com || '').trim() ? -1 : (it.var || 1), i === 0 ? ['1','2','3','4','5','6'] : undefined)}
           <textarea data-k="mcom" data-id="b" data-i="${i}" placeholder="Vide = variante choisie ci-dessus" aria-label="Commentaire RH ${i + 1}">${esc(it.com)}</textarea>
           <button class="add" data-act="mfill" data-id="b" data-i="${i}" style="margin:0">✎ Modifier cette variante</button></div>`).join('')}
       </div>
@@ -971,7 +971,7 @@ app.addEventListener('input', e => {
   else if (k === 'mposte') st.D.msg.poste = t.value;
   else if (k === 'mname') { const c = pick(t.value); if (c) t.value = c.first; st.D.msg[id].name = t.value; }
   else if (k === 'mwho') { const c = pick(t.value); if (c) t.value = full(c); st.D.msg[id].items[+t.dataset.i].who = t.value; }
-  else if (k === 'mcom') { st.D.msg[id].items[+t.dataset.i].com = t.value; const it = st.D.msg[id].items[+t.dataset.i]; t.closest('.person').querySelectorAll('.vchips button').forEach(x => x.setAttribute('aria-pressed', String(!t.value.trim() && +x.dataset.n === (it.var || 0)))); }
+  else if (k === 'mcom') { st.D.msg[id].items[+t.dataset.i].com = t.value; const it = st.D.msg[id].items[+t.dataset.i]; t.closest('.person').querySelectorAll('.vchips button').forEach(x => x.setAttribute('aria-pressed', String(!t.value.trim() && +x.dataset.n === (it.var || 1)))); }
   else if (k === 'tpl') { st.S.tpl ||= {}; if (t.value === TPL_BY[id].def) delete st.S.tpl[id]; else st.S.tpl[id] = t.value; const rb = app.querySelector('[data-act=tplreset][data-id=' + id + ']'); if (rb) rb.disabled = !(id in st.S.tpl); }
   else if (k === 'cc') { st.S.cc = t.value; app.querySelectorAll('[data-k=cc]').forEach(x => { if (x !== t) x.value = t.value; }); }
   else if (k === 'subj') st.S.subj[id] = t.value;
@@ -1028,7 +1028,7 @@ app.addEventListener('click', e => {
   if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); render(); return; }
   if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = TEAM_VARIANTES[i][n]; save(); render(); return; }
   if (act === 'mfill') { const M = st.D.msg, i = +b.dataset.i;
-    const it0 = M[id].items[i], T = varTokens(id === 'b' ? ['rh1','rh2','rh3'][i] : 'mgr', it0.var || 0, msgVars(M));
+    const it0 = M[id].items[i], T = varTokens(id === 'b' ? ['rh1','rh2','rh3'][i] : 'mgr', it0.var || 1, msgVars(M));
     M[id].items[i].com = toText(T); save(); render();
     const ta = app.querySelector(`[data-k=mcom][data-id=${id}][data-i="${i}"]`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
   if (act === 'tcopy') { copyRich(teamT(), 'Message copié : colle-le dans LinkedIn avec ⌘V'); return; }
