@@ -915,6 +915,7 @@ const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
 function fillDL(){ const dl = document.getElementById('dl-contacts');
   dl.innerHTML = (st.S.contacts||[]).filter(c => full(c)).map(c => `<option value="${esc(full(c))}">${esc(c.email || '')}</option>`).join(''); }
 const NAV = {stack:[], cur:null, back:false};
+function keepScroll(fn){ const el = [...document.querySelectorAll('.opts, main, .wall, .body')].map(e => [e, e.scrollTop]), y = window.scrollY; fn(); requestAnimationFrame(() => {}); const now = [...document.querySelectorAll('.opts, main, .wall, .body')]; el.forEach(([e, t], k) => { const n = document.body.contains(e) ? e : now[k]; if (n) n.scrollTop = t; }); window.scrollTo(0, y); }
 function render(){
   { const v0 = view(); if (NAV.cur && NAV.cur !== v0 && !NAV.back) NAV.stack.push(NAV.cur); if (NAV.stack.length > 30) NAV.stack.shift(); NAV.back = false; NAV.cur = v0; }
   const sv = ['responsable','carnet','textes','categories'].includes(view());
@@ -1025,8 +1026,8 @@ app.addEventListener('click', e => {
   if (act === 'logout') { window.__stormLogout && window.__stormLogout(); return; }
   if (act === 'login') { const g = document.getElementById('login'); if (g) g.hidden = false; return; }
   if (act === 'syncnow') { window.__stormPull && window.__stormPull(); return; }
-  if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); render(); return; }
-  if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = TEAM_VARIANTES[i][n]; save(); render(); return; }
+  if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); keepScroll(render); return; }
+  if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = TEAM_VARIANTES[i][n]; save(); keepScroll(render); return; }
   if (act === 'mfill') { const M = st.D.msg, i = +b.dataset.i;
     const it0 = M[id].items[i], T = varTokens(id === 'b' ? ['rh1','rh2','rh3'][i] : 'mgr', it0.var || 1, msgVars(M));
     M[id].items[i].com = toText(T); save(); render();
