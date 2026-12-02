@@ -746,8 +746,8 @@ function msgTeam(){
   const M = st.D.msg, defs = ['msg_rh1','msg_rh2','msg_rh3'];
   const vars = msgVars(M);
   const blocks = M.b.items.map((it, i) => { const c = (it.com || '').trim(), who = (it.who || '').trim();
-    return [who ? {v: '@' + who, m: true} : {p: '@RH-' + (i + 1), m: true}, ' :\nProposition de commentaire pour toi :\n\'',
-      ...(c ? [{v: c}] : varTokens(['rh1','rh2','rh3'][i], it.var || 0, vars)), '\''];
+    return [who ? {v: '@' + who, m: true} : {p: '@RH-' + (i + 1), m: true}, ' :\nProposition de commentaire pour toi :\n',
+      ...(c ? [{v: c}] : varTokens(['rh1','rh2','rh3'][i], it.var || 0, vars))];
   });
   const auteur = (M.auteur || '').trim() || (st.S.me || '').trim();
   return fill('msg_team', {auteur: f(auteur, 'ton prénom'), lien: f(M.link, 'lien LinkedIn'),
@@ -756,7 +756,7 @@ function msgTeam(){
 function teamT(){
   const M = st.D.team;
   const blocks = M.items.map((it, i) => { const c = (it.com || '').trim(), who = (it.who || '').trim();
-    return [who ? {v: '@' + who, m: true} : {p: '@RH-' + (i + 1), m: true}, ' :\nProposition de commentaire pour toi :\n\'', c ? {v: c} : {p: 'commentaire'}, '\''];
+    return [who ? {v: '@' + who, m: true} : {p: '@RH-' + (i + 1), m: true}, ' :\nProposition de commentaire pour toi :\n', c ? {v: c} : {p: 'commentaire'}];
   });
   const auteur = (M.auteur || '').trim() || (st.S.me || '').trim();
   return fill('msg_team', {auteur: f(auteur, 'ton prénom'), lien: f(M.link, 'lien LinkedIn'),
