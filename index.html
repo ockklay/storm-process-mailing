@@ -219,7 +219,8 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
     </div>
     <button class="optbtn" id="msgbtn" aria-expanded="false" aria-controls="msgsub"><b>Messages</b><span>À copier et envoyer toi-même</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="msgsub" hidden>
-      <a href="#msgmanager" data-tab="msgmanager"><b>Manager recrutement</b></a>
+      <a href="#msgmanager" data-tab="msgmanager"><b>Recrutement teams</b></a>
+      <a href="#msgteam" data-tab="msgteam"><b>Recrutement team RH</b></a>
     </div>
     <button class="optbtn" id="optbtn" aria-expanded="false" aria-controls="optsub"><b>Options</b><span>Responsable, carnet, textes, catégories</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="optsub" hidden>
@@ -490,11 +491,13 @@ const LS = 'stormmail.v1';
 const VON = () => VEILLE.filter(v => (st.D.vOn || VEILLE.map(x => x.id)).includes(v.id));
 try { const s = JSON.parse(localStorage.getItem(LS)); if (s && s.S && s.D) st = s; } catch(e) {}
 const MSG_FRESH = (o = {}) => ({link:'', techno:o.techno || 'C/C++', ville:o.ville || 'Lyon', accroche:o.accroche || 'mettre les mains dans le code', poste:o.poste || '', auteur:o.auteur || '', a:{name:'', items:[{who:'', com:''}]}, b:{name:'', items:[{who:'', com:''},{who:'', com:''},{who:'', com:''}]}});
+const TEAM_FRESH = (o = {}) => ({link:'', auteur:o.auteur || '', items:[{who:'', com:''},{who:'', com:''},{who:'', com:''}]});
 const norm = () => { const p = st.D.proc;
   if (!p) st.D.proc = procFresh();
   else if (!p.langs) st.D.proc = {langs:[p.lang||'fr'], by:{[p.lang||'fr']:{com:p.com!==false, link:p.link||'', people:p.people||[newP()]}}};
   if (!st.S.contacts) st.S.contacts = [];
   if (!st.D.msg || !st.D.msg.a || !st.D.msg.a.items) st.D.msg = MSG_FRESH();
+  if (!st.D.team) st.D.team = TEAM_FRESH();
   if (st.D.msg.accroche == null) Object.assign(st.D.msg, {accroche:'mettre les mains dans le code', poste:'', auteur:''});
 };
 norm();
@@ -690,7 +693,7 @@ function renderCarnet(){
 }
 function renderCats(){
   const HID = st.S.hidden || {};
-  const L = [['veille','Veille Matin','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Mail process','Collaborateurs mentionnés, 7 langues'],['msgmanager','Message manager recrutement','Message au manager + message à l’équipe RH']];
+  const L = [['veille','Veille Matin','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Mail process','Collaborateurs mentionnés, 7 langues'],['msgmanager','Recrutement teams','Message au manager + message à l’équipe RH'],['msgteam','Message recrutement team RH','Bonjour à tous + 3 RH mentionnés']];
   return `<div class="strip"><h2>Catégories de mails</h2></div>
   <div class="optpage"><section class="panel">
     <p class="hint">Masque une catégorie dont tu n’as plus besoin : elle disparaît du menu Mails et de l’accueil. Tes textes et réglages sont gardés, tu peux la remettre à tout moment.</p>
@@ -721,6 +724,34 @@ function msgTeam(){
   return fill('msg_team', {auteur: f(auteur, 'ton prénom'), lien: f(M.link, 'lien LinkedIn'),
     commentaires: blocks.flatMap((b, i) => [...(i ? ['\n\n'] : []), ...b])});
 }
+function teamT(){
+  const M = st.D.team;
+  const blocks = M.items.map((it, i) => { const c = (it.com || '').trim(), who = (it.who || '').trim();
+    return [who ? {v: '@' + who, m: true} : {p: '@RH-' + (i + 1), m: true}, ' :\nProposition de commentaire pour toi :\n\'', c ? {v: c} : {p: 'commentaire'}, '\''];
+  });
+  const auteur = (M.auteur || '').trim() || (st.S.me || '').trim();
+  return fill('msg_team', {auteur: f(auteur, 'ton prénom'), lien: f(M.link, 'lien LinkedIn'),
+    commentaires: blocks.flatMap((b, i) => [...(i ? ['\n\n'] : []), ...b])});
+}
+function renderTeam(){
+  const M = st.D.team;
+  return `<div class="strip"><h2>Recrutement team RH</h2><button class="btn" data-act="newteam">Nouveau post</button></div>
+    <div class="desk"><aside class="opts">
+      <div class="grp"><h3>Post</h3>
+        <label class="lab" for="tlink">Lien du post LinkedIn</label>
+        <input type="url" id="tlink" inputmode="url" data-k="tlink" value="${esc(M.link)}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">
+        <label class="lab" for="tauteur" style="margin-top:8px">Publié par</label>
+        <input type="text" id="tauteur" data-k="tauteur" value="${esc(M.auteur)}" placeholder="${esc((st.S.me || '').trim() || 'Ton prénom')}" autocomplete="off"></div>
+      <div class="grp"><h3>RH mentionnés</h3><p class="hint">Un nom et un commentaire à rédiger pour chacun.</p>
+        ${M.items.map((it, i) => `<div class="person mgr" style="margin-top:10px">
+          <input type="text" list="dl-contacts" autocomplete="off" data-k="twho" data-i="${i}" value="${esc(it.who)}" placeholder="RH-${i + 1} (nom pour le @)" aria-label="RH ${i + 1}">
+          <textarea data-k="tcom" data-i="${i}" placeholder="Commentaire pour RH-${i + 1}" aria-label="Commentaire RH ${i + 1}">${esc(it.com)}</textarea></div>`).join('')}
+      </div>
+    </aside><div class="wall one"><div class="win"><div class="wt">Message · team RH</div>
+      <div class="body" id="pv-team"></div>
+      <div class="acts"><button class="btn main" data-act="tcopy">Copier le message</button></div></div></div></div>
+    <p class="note">« Copier le message » copie le texte : colle-le dans LinkedIn avec ⌘V.</p>`;
+}
 function renderMsg(){
   const M = st.D.msg;
   const block = (w, title, n) => { const q = M[w]; return `<div class="grp"><h3>${title}</h3>
@@ -733,7 +764,7 @@ function renderMsg(){
   const win = (w, title) => `<div class="win"><div class="wt">${title}</div>
       <div class="body" id="pv-msg-${w}"></div>
       <div class="acts"><button class="btn main" data-act="mcopy" data-id="${w}">Copier le message</button></div></div>`;
-  return `<div class="strip"><h2>Message manager · recrutement</h2><button class="btn" data-act="newmsg">Nouveau post</button></div>
+  return `<div class="strip"><h2>Recrutement teams</h2><button class="btn" data-act="newmsg">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
       <div class="grp"><h3>Post</h3><p class="hint">Le même lien et la même ville pour les deux messages.</p>
         <label class="lab" for="mlink">Lien du post LinkedIn</label>
@@ -788,10 +819,11 @@ function renderAccueil(){
       ${card('veille', '☀', 'Envoyer la Veille Matin', 'Les mails de certifications FR, DE, ES, IT', vL.length ? `${vL.map(v => v.code).join(' ')} aujourd’hui${vN ? ' · ' + vN + ' lien' + (vN > 1 ? 's' : '') + ' déjà collé' + (vN > 1 ? 's' : '') : ''}` : '')}
       ${card('rh', '♥', 'Envoyer le mail RH', 'Équipe, Offres Junior, Gif ou Senior', (wed ? 'C’est mercredi, c’est le jour !' : '') + (rhA ? (wed ? ' · ' : '') + 'Dernière approche : ' + esc(String(rhA)) : ''), wed ? 'today' : '')}
       ${card('process', '✉', 'Envoyer un mail process', 'Collaborateurs mentionnés, 7 langues', pl.length ? 'Langues prêtes : ' + esc(pl.join(' ')) : '')}
-      ${card('msgmanager', '✎', 'Préparer un message à copier', 'Recrutement : manager et équipe RH', '')}
+      ${card('msgmanager', '✎', 'Préparer un message à copier', 'Recrutement teams : manager et équipe RH', '')}
+      ${card('msgteam', '✎', 'Message recrutement team RH', 'Bonjour à tous, avec RH-1, RH-2 et RH-3', '')}
       ${card('carnet', '☷', 'Mettre à jour mon carnet d’adresses', 'Ajouter, modifier ou importer des contacts', nc + ' contact' + (nc > 1 ? 's' : ''))}
     </div>
-    ${['veille','rh','process','msgmanager'].every(k => HID[k]) ? '<p class="me">Toutes les catégories de mails sont masquées : remets-en une dans <a href="#categories">Options &gt; Catégories de mails</a>.</p>' : ''}
+    ${['veille','rh','process','msgmanager','msgteam'].every(k => HID[k]) ? '<p class="me">Toutes les catégories de mails sont masquées : remets-en une dans <a href="#categories">Options &gt; Catégories de mails</a>.</p>' : ''}
     ${name ? '' : '<p class="me">Pour que je te salue par ton prénom, ajoute-le dans <a href="#compte">Compte</a>.</p>'}
   </div>`;
 }
@@ -816,6 +848,7 @@ function renderCompte(){
     </section></div>`;
 }
 function refresh(){
+  { const pt = document.getElementById('pv-team'); if (pt) pt.innerHTML = toHTML(teamT()); }
   for (const w of ['a','b']) { const pm = document.getElementById('pv-msg-' + w); if (pm) pm.innerHTML = toHTML(msgT(w)); }
   for (const m of mails()){
     const pv = document.getElementById('pv-'+m.key); if (!pv) continue;
@@ -840,7 +873,7 @@ function refresh(){
   if (ch) ch.innerHTML = VON().map(v => { const n = linksOf(v.id).length, s = st.D.sent[v.id];
     return `<button class="chip${s?' sent':''}" data-jump="${v.id}">${v.code} <b>${s?'✓':n}</b></button>`; }).join('');
 }
-function view(){ const h = location.hash.slice(1); return ['veille','rh','process','msgmanager','responsable','carnet','textes','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+function view(){ const h = location.hash.slice(1); return ['veille','rh','process','msgmanager','msgteam','responsable','carnet','textes','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
 const full = c => [c.first, c.last].filter(Boolean).join(' ').trim();
 const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
   return (st.S.contacts||[]).find(c => full(c).toLowerCase() === x || (c.first + ' ' + c.last + ' · ' + c.email).toLowerCase() === x) || null; };
@@ -855,9 +888,9 @@ function render(){
   const HID = st.S.hidden || {}, MC = [['veille','Veille'],['rh','RH'],['process','process']];
   MC.forEach(([id]) => { const a = document.querySelector('#mailsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
-  { const g = view() === 'msgmanager'; if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
-    const hm = !!HID.msgmanager; $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true;
-    const a = document.querySelector('#msgsub [data-tab=msgmanager]'); if (a) a.hidden = hm; }
+  { const g = ['msgmanager','msgteam'].includes(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
+    ['msgmanager','msgteam'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
+    const hm = !!(HID.msgmanager && HID.msgteam); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
   const mv = ['veille','rh','process'].includes(view());
   if (mv) setMails(true);
   $('#mailbtn').classList.toggle('cur', mv);
@@ -868,7 +901,7 @@ function render(){
   });
   const rhTab = document.querySelector('[data-tab=rh]');
   rhTab.querySelector('b').innerHTML = 'RH Mercredi' + (new Date().getDay() === 3 ? ' <small>aujourd’hui</small>' : '');
-  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes() : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : renderVeille();
+  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes() : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : renderVeille();
   const strip = app.querySelector('.strip');
   if (strip && NAV.stack.length) strip.insertAdjacentHTML('afterbegin', '<button class="btn back" data-act="back" aria-label="Retour à l’écran précédent">‹ Retour</button>');
   refresh();
@@ -892,6 +925,10 @@ app.addEventListener('input', e => {
   else if (k === 'bossname') st.S.boss = t.value;
   else if (k === 'me') st.S.me = t.value;
   else if (k === 'mlink') st.D.msg.link = t.value;
+  else if (k === 'tlink') st.D.team.link = t.value;
+  else if (k === 'tauteur') st.D.team.auteur = t.value;
+  else if (k === 'twho') { const c = pick(t.value); if (c) t.value = full(c); st.D.team.items[+t.dataset.i].who = t.value; }
+  else if (k === 'tcom') st.D.team.items[+t.dataset.i].com = t.value;
   else if (k === 'mtech') st.D.msg.techno = t.value;
   else if (k === 'mville') st.D.msg.ville = t.value;
   else if (k === 'mauteur') st.D.msg.auteur = t.value;
@@ -958,6 +995,8 @@ app.addEventListener('click', e => {
       : fill('msg_com_type', {techno: f(M.techno,'techno'), ville: f(M.ville,'ville')});
     M[id].items[i].com = toText(T); save(); render();
     const ta = app.querySelector(`[data-k=mcom][data-id=${id}][data-i="${i}"]`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+  if (act === 'tcopy') { copyRich(teamT(), 'Message copié : colle-le dans LinkedIn avec ⌘V'); return; }
+  if (act === 'newteam') { st.D.team = TEAM_FRESH(st.D.team); save(); render(); toast('Nouveau post : lien, noms et commentaires vidés'); return; }
   if (act === 'mcopy') { copyRich(msgT(id), 'Message copié : colle-le où tu veux avec ⌘V'); return; }
   if (act === 'newmsg') { st.D.msg = MSG_FRESH(st.D.msg); save(); render(); toast('Nouveau post : lien, prénoms, mentions et commentaires vidés'); return; }
   if (act === 'cattoggle') { st.S.hidden ||= {}; const id = b.dataset.id; if (st.S.hidden[id]) delete st.S.hidden[id]; else st.S.hidden[id] = true; save(); render(); toast(st.S.hidden[id] ? 'Catégorie masquée' : 'Catégorie remise'); return; }
