@@ -223,6 +223,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
     <div class="sub" id="msgsub" hidden>
       <a href="#msgmanager" data-tab="msgmanager"><b>Recrutement teams</b></a>
       <a href="#msgteam" data-tab="msgteam"><b>Recrutement team RH</b></a>
+      <a href="#msgprocess" data-tab="msgprocess"><b>Message process</b></a>
     </div>
     <button class="optbtn" id="optbtn" aria-expanded="false" aria-controls="optsub"><b>Options</b><span>Responsable, carnet, textes, catégories</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="optsub" hidden>
@@ -472,7 +473,9 @@ const PROC_SUBJECT = code => `Post ${code} LinkedIn Stormshield - Comment, like,
 const newP = () => ({id:uid(), name:'', email:'', com:''});
 const procLang = (com = true) => ({com, link:'', people:[newP()]});
 const procFresh = () => ({langs:['fr'], by:{fr:procLang()}});
-const procOf = id => (st.D.proc.by[id] ||= procLang());
+const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : st.D.proc;
+const procOf = (id, S = PSTORE()) => (S.by[id] ||= procLang());
+const mpT = id => { const pl = PROC.find(x => x.id === id), q = procOf(id, st.D.mproc ||= procFresh()); return pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link); };
 const RH_SUBJECT = 'Post RH LinkedIn Stormshield - Like, comment & save';
 const APPROCHES = [
   {id:'equipe', name:'Approche Équipe', manager:false, group:(...a) => rhGroupBody('rh_equipe', ...a)},
@@ -573,7 +576,7 @@ function mails(){
   const a = APPROCHES.find(x => x.id === st.D.rh.appr) || APPROCHES[3];
   out.push({key:'rh', tab:'rh', T:a.group(st.S.people.filter(p => !(st.D.rh.hide||{})[p.id]), st.D.rh.com, st.D.rh.link), to:st.S.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj.rh ?? RH_SUBJECT, def:RH_SUBJECT, ro:true});
   if (a.manager) out.push({key:'rhc', tab:'rh', T:a.mgr(st.S.c, st.D.rh.cCom, st.D.rh.link), to:st.S.c.email||'', subj:st.S.subj.rhc ?? RH_SUBJECT, def:RH_SUBJECT, ro:true});
-  for (const pl of PROC.filter(x => st.D.proc.langs.includes(x.id))) { const q = procOf(pl.id);
+  for (const pl of PROC.filter(x => st.D.proc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.proc);
     out.push({key:'proc_'+pl.id, tab:'process', T:pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link), to:q.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj['proc_'+pl.id] ?? PROC_SUBJECT(pl.code), def:PROC_SUBJECT(pl.code), ro:true}); }
   return out;
 }
@@ -641,12 +644,12 @@ function renderRH(){
     </aside><div class="wall${a.manager?'':' one'}">${winHTML(M[0], 'Équipe recrutement')}${a.manager ? winHTML(M[1], 'Manager mentionné') : ''}</div></div>
     <p class="note">Les quatre approches utilisent pour l’instant le même texte. Seule l’approche Senior ajoute le mail au manager.</p>`;
 }
-function renderProc(){
-  const pr = st.D.proc, L = PROC.filter(x => pr.langs.includes(x.id));
-  const M = mails().filter(m => m.tab === 'process');
-  return `<div class="strip"><h2>Mail process</h2><button class="btn" data-act="newproc">Nouveau post</button></div>
+function renderProc(isMsg){
+  const pr = PSTORE(), L = PROC.filter(x => pr.langs.includes(x.id));
+  const M = isMsg ? [] : mails().filter(m => m.tab === 'process');
+  return `<div class="strip"><h2>${isMsg ? 'Message process' : 'Mail process'}</h2><button class="btn" data-act="newproc">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
-      <div class="grp"><h3>Langues du post</h3><p class="hint">Coche une ou plusieurs langues : un mail par langue.</p>
+      <div class="grp"><h3>Langues du post</h3><p class="hint">Coche une ou plusieurs langues : un ${isMsg ? 'message' : 'mail'} par langue.</p>
         <div class="seg five" role="group" aria-label="Langues">${PROC.map(x => `<button data-lang="${x.id}" aria-pressed="${pr.langs.includes(x.id)}"><b>${x.code}</b><small>${esc(x.short || x.name)}</small></button>`).join('')}</div></div>
       ${L.map(pl => { const q = procOf(pl.id); return `<div class="grp" id="m-proc_${pl.id}">
         <h3><span class="code">${pl.code}</span>${esc(pl.name)}</h3>
@@ -655,16 +658,18 @@ function renderProc(){
         <input type="url" id="plink-${pl.id}" inputmode="url" data-k="plink" data-l="${pl.id}" value="${esc(q.link||'')}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">
         <div class="seg two" role="group" aria-label="Commentaire ${pl.code}" style="margin-top:10px">
           <button data-com="1" data-l="${pl.id}" aria-pressed="${!!q.com}">Commentaire rédigé</button><button data-com="0" data-l="${pl.id}" aria-pressed="${!q.com}">Sans commentaire</button></div>
-        <p class="hint" style="margin-top:10px">${q.com ? 'Nom tel qu’il apparaît sur LinkedIn (pour le @), adresse et commentaire.' : 'Une seule personne nommée : « ' + (pl.id==='fr'?'Bonjour':'Hi') + ' prénom ». Plusieurs ou aucune : « ' + (pl.id==='fr'?'Bonjour à tous':'Hi all') + ' ».'}</p>
+        <p class="hint" style="margin-top:10px">${q.com ? (isMsg ? 'Nom tel qu’il apparaît sur LinkedIn (pour le @) et commentaire.' : 'Nom tel qu’il apparaît sur LinkedIn (pour le @), adresse et commentaire.') : 'Une seule personne nommée : « ' + (pl.id==='fr'?'Bonjour':'Hi') + ' prénom ». Plusieurs ou aucune : « ' + (pl.id==='fr'?'Bonjour à tous':'Hi all') + ' ».'}</p>
         ${q.people.map((p,i) => `<div class="person">
           <input type="text" list="dl-contacts" autocomplete="off" data-k="qname" data-l="${pl.id}" data-id="${p.id}" value="${esc(p.name)}" placeholder="Prénom Nom" aria-label="Nom ${pl.code} ${i+1}">
-          <input class="em" type="email" data-k="qmail" data-l="${pl.id}" data-id="${p.id}" value="${esc(p.email)}" placeholder="adresse e-mail" aria-label="Adresse ${pl.code} ${i+1}">
+          ${isMsg ? '' : `<input class="em" type="email" data-k="qmail" data-l="${pl.id}" data-id="${p.id}" value="${esc(p.email)}" placeholder="adresse e-mail" aria-label="Adresse ${pl.code} ${i+1}">`}
           <button class="ic" data-act="qdel" data-l="${pl.id}" data-id="${p.id}" aria-label="Retirer">×</button>
           ${q.com ? `<textarea data-k="qcom" data-l="${pl.id}" data-id="${p.id}" placeholder="Commentaire déjà rédigé (facultatif)" aria-label="Commentaire ${pl.code} ${i+1}">${esc(p.com)}</textarea>` : ''}
-          <label class="named"><input type="checkbox" data-hide="proc" data-l="${pl.id}" data-id="${p.id}" ${p.hide ? '' : 'checked'}> Nommé dans le mail</label></div>`).join('')}
+          <label class="named"><input type="checkbox" data-hide="proc" data-l="${pl.id}" data-id="${p.id}" ${p.hide ? '' : 'checked'}> Nommé dans le ${isMsg ? 'message' : 'mail'}</label></div>`).join('')}
         <button class="add" data-act="qadd" data-l="${pl.id}">+ Ajouter un collaborateur</button>
-        <div class="status" id="stt-proc_${pl.id}"></div></div>`; }).join('')}
-    </aside><div class="wall${L.length===1?' one':L.length>4?' many':''}">${L.map((pl,i) => winHTML(M[i], `<span class="code">${pl.code}</span>${esc(pl.name)} · ${procOf(pl.id).com ? 'avec commentaire' : 'sans commentaire'}`)).join('')}</div></div>`;
+        ${isMsg ? '' : `<div class="status" id="stt-proc_${pl.id}"></div>`}</div>`; }).join('')}
+    </aside><div class="wall${L.length===1?' one':L.length>4?' many':''}">${L.map((pl,i) => { const tt = `<span class="code">${pl.code}</span>${esc(pl.name)} · ${procOf(pl.id).com ? 'avec commentaire' : 'sans commentaire'}`;
+      return isMsg ? `<div class="win"><div class="wt">${tt}</div><div class="body" id="pv-mp-${pl.id}"></div><div class="acts"><button class="btn main" data-act="mpcopy" data-l="${pl.id}">Copier le message</button></div></div>` : winHTML(M[i], tt); }).join('')}</div></div>
+    ${isMsg ? '<p class="note">« Copier le message » copie le texte : colle-le dans LinkedIn avec ⌘V.</p>' : ''}`;
 }
 function renderBoss(){
   return `<div class="strip"><h2>Responsable</h2></div>
@@ -695,7 +700,7 @@ function renderCarnet(){
 }
 function renderCats(){
   const HID = st.S.hidden || {};
-  const L = [['veille','Veille Matin','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Mail process','Collaborateurs mentionnés, 7 langues'],['msgmanager','Recrutement teams','Message au manager + message à l’équipe RH'],['msgteam','Message recrutement team RH','Bonjour à tous + 3 RH mentionnés']];
+  const L = [['veille','Veille Matin','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Mail process','Collaborateurs mentionnés, 7 langues'],['msgmanager','Recrutement teams','Message au manager + message à l’équipe RH'],['msgteam','Message recrutement team RH','Bonjour à tous + 3 RH mentionnés'],['msgprocess','Message process','Les messages du Mail process, à copier']];
   return `<div class="strip"><h2>Catégories de mails</h2></div>
   <div class="optpage"><section class="panel">
     <p class="hint">Masque une catégorie dont tu n’as plus besoin : elle disparaît du menu Mails et de l’accueil. Tes textes et réglages sont gardés, tu peux la remettre à tout moment.</p>
@@ -821,14 +826,21 @@ function renderMsg(){
     </aside><div class="wall">${win('a', 'Message 1 · manager')}${win('b', 'Message 2 · équipe RH')}</div></div>
     <p class="note">« Copier le message » copie le texte en Helvetica Neue 13 : colle-le où tu veux avec ⌘V.</p>`;
 }
+const SUBJ_LIST = g => g === 'Veille Matin' ? VEILLE.map(m => [m.id, 'Objet · ' + m.code + ' ' + m.name, m.subject])
+  : g === 'RH Mercredi' ? [['rh', 'Objet · mail à l’équipe', RH_SUBJECT], ['rhc', 'Objet · mail au manager mentionné (Senior)', RH_SUBJECT]]
+  : g === 'Mail process' ? PROC.map(pl => ['proc_' + pl.id, 'Objet · ' + pl.code + ' ' + pl.name, PROC_SUBJECT(pl.code)]) : [];
+const subjBlock = g => SUBJ_LIST(g).map(([k, lab, def]) => { const mod = typeof st.S.subj[k] === 'string' && st.S.subj[k] !== def;
+  return `<div class="tpl"><div class="tplh"><label class="lab" for="subj-${k}">${esc(lab)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
+    <button class="btn ghost sm" data-act="subjreset" data-id="${k}" ${mod ? '' : 'disabled'}>Objet d’origine</button></div>
+    <input type="text" id="subj-${k}" data-k="subj" data-id="${k}" value="${esc(st.S.subj[k] ?? def)}"></div>`; }).join('');
 function renderTextes(){
   const groups = [...new Set(TPL.map(t => t.g))];
   return `<div class="strip"><h2>Textes mail</h2></div>
   <div class="optpage">
     <section class="panel">
-      <p class="hint">Modifie un texte ici et tous les brouillons se mettent à jour. Les mots entre accolades sont remplis automatiquement : clique sur une étiquette pour l’insérer à l’endroit du curseur.</p>
+      <p class="hint">Modifie un objet ou un texte ici et tous les brouillons se mettent à jour. Les mots entre accolades sont remplis automatiquement : clique sur une étiquette pour l’insérer à l’endroit du curseur.</p>
       <div class="scroll tplnav">${groups.map(g => `<a class="chip" href="#textes" data-tplg="${esc(g)}">${esc(g)}</a>`).join('')}</div>
-      ${groups.map(g => `<h4 class="tg" id="tg-${g.replace(/\W+/g,'')}">${esc(g)}</h4>` + TPL.filter(t => t.g === g).map(t => { const mod = st.S.tpl && typeof st.S.tpl[t.k] === 'string' && st.S.tpl[t.k] !== t.def;
+      ${groups.map(g => `<h4 class="tg" id="tg-${g.replace(/\W+/g,'')}">${esc(g)}</h4>` + subjBlock(g) + TPL.filter(t => t.g === g).map(t => { const mod = st.S.tpl && typeof st.S.tpl[t.k] === 'string' && st.S.tpl[t.k] !== t.def;
         return `<div class="tpl">
         <div class="tplh"><label class="lab" for="tpl-${t.k}">${esc(t.label)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
           <button class="btn ghost sm" data-act="tplreset" data-id="${t.k}" ${mod ? '' : 'disabled'}>Texte d’origine</button></div>
@@ -857,9 +869,10 @@ function renderAccueil(){
       ${card('process', '✉', 'Envoyer un mail process', 'Collaborateurs mentionnés, 7 langues', pl.length ? 'Langues prêtes : ' + esc(pl.join(' ')) : '')}
       ${card('msgmanager', '✎', 'Préparer un message à copier', 'Recrutement teams : manager et équipe RH', '')}
       ${card('msgteam', '✎', 'Message recrutement team RH', 'Bonjour à tous, avec RH-1, RH-2 et RH-3', '')}
+      ${card('msgprocess', '✎', 'Message process', 'Les messages du Mail process, à copier', '')}
       ${card('carnet', '☷', 'Mettre à jour mon carnet d’adresses', 'Ajouter, modifier ou importer des contacts', nc + ' contact' + (nc > 1 ? 's' : ''))}
     </div>
-    ${['veille','rh','process','msgmanager','msgteam'].every(k => HID[k]) ? '<p class="me">Toutes les catégories de mails sont masquées : remets-en une dans <a href="#categories">Options &gt; Catégories de mails</a>.</p>' : ''}
+    ${['veille','rh','process','msgmanager','msgteam','msgprocess'].every(k => HID[k]) ? '<p class="me">Toutes les catégories de mails sont masquées : remets-en une dans <a href="#categories">Options &gt; Catégories de mails</a>.</p>' : ''}
     ${name ? '' : '<p class="me">Pour que je te salue par ton prénom, ajoute-le dans <a href="#compte">Compte</a>.</p>'}
   </div>`;
 }
@@ -884,6 +897,7 @@ function renderCompte(){
     </section></div>`;
 }
 function refresh(){
+  if (st.D.mproc) for (const id of st.D.mproc.langs) { const pv = document.getElementById('pv-mp-' + id); if (pv) pv.innerHTML = toHTML(mpT(id)); }
   { const pt = document.getElementById('pv-team'); if (pt) pt.innerHTML = toHTML(teamT()); }
   for (const w of ['a','b']) { const pm = document.getElementById('pv-msg-' + w); if (pm) pm.innerHTML = toHTML(msgT(w)); }
   for (const m of mails()){
@@ -909,7 +923,7 @@ function refresh(){
   if (ch) ch.innerHTML = VON().map(v => { const n = linksOf(v.id).length, s = st.D.sent[v.id];
     return `<button class="chip${s?' sent':''}" data-jump="${v.id}">${v.code} <b>${s?'✓':n}</b></button>`; }).join('');
 }
-function view(){ const h = location.hash.slice(1); return ['veille','rh','process','msgmanager','msgteam','responsable','carnet','textes','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+function view(){ const h = location.hash.slice(1); return ['veille','rh','process','msgmanager','msgteam','msgprocess','responsable','carnet','textes','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
 const full = c => [c.first, c.last].filter(Boolean).join(' ').trim();
 const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
   return (st.S.contacts||[]).find(c => full(c).toLowerCase() === x || (c.first + ' ' + c.last + ' · ' + c.email).toLowerCase() === x) || null; };
@@ -925,9 +939,9 @@ function render(){
   const HID = st.S.hidden || {}, MC = [['veille','Veille'],['rh','RH'],['process','process']];
   MC.forEach(([id]) => { const a = document.querySelector('#mailsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
-  { const g = ['msgmanager','msgteam'].includes(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
-    ['msgmanager','msgteam'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
-    const hm = !!(HID.msgmanager && HID.msgteam); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
+  { const g = ['msgmanager','msgteam','msgprocess'].includes(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
+    ['msgmanager','msgteam','msgprocess'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
+    const hm = !!(HID.msgmanager && HID.msgteam && HID.msgprocess); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
   const mv = ['veille','rh','process'].includes(view());
   if (mv) setMails(true);
   $('#mailbtn').classList.toggle('cur', mv);
@@ -938,7 +952,7 @@ function render(){
   });
   const rhTab = document.querySelector('[data-tab=rh]');
   rhTab.querySelector('b').innerHTML = 'RH Mercredi' + (new Date().getDay() === 3 ? ' <small>aujourd’hui</small>' : '');
-  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes() : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : renderVeille();
+  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes() : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : v === 'msgprocess' ? renderProc(true) : renderVeille();
   const strip = app.querySelector('.strip');
   if (strip && NAV.stack.length) strip.insertAdjacentHTML('afterbegin', '<button class="btn back" data-act="back" aria-label="Retour à l’écran précédent">‹ Retour</button>');
   refresh();
@@ -1048,7 +1062,7 @@ app.addEventListener('click', e => {
   if (b.dataset.von) { const all = VEILLE.map(x => x.id), on = st.D.vOn || all.slice(), x = b.dataset.von;
     if (on.includes(x)) { if (on.length === 1) { toast('Garde au moins une langue'); return; } on.splice(on.indexOf(x), 1); } else on.push(x);
     st.D.vOn = all.filter(i => on.includes(i)); save(); render(); return; }
-  if (b.dataset.lang) { const Ls = st.D.proc.langs, x = b.dataset.lang;
+  if (b.dataset.lang) { const Ls = PSTORE().langs, x = b.dataset.lang;
     if (Ls.includes(x)) { if (Ls.length === 1) { toast('Garde au moins une langue'); return; } Ls.splice(Ls.indexOf(x), 1); } else { Ls.push(x); procOf(x); }
     save(); render(); return; }
   if (b.dataset.com) { procOf(b.dataset.l).com = b.dataset.com === '1'; save(); render(); return; }
@@ -1062,9 +1076,11 @@ app.addEventListener('click', e => {
     toast('Liens vidés, destinataires gardés', () => { st.D = JSON.parse(prev); save(); render(); }); }
   else if (act === 'qadd') { procOf(b.dataset.l).people.push(newP()); save(); render(); const P = app.querySelectorAll(`[data-k=qname][data-l=${b.dataset.l}]`); P[P.length-1].focus(); }
   else if (act === 'qdel') { const q = procOf(b.dataset.l); q.people = q.people.filter(p => p.id !== id); if (!q.people.length) q.people.push(newP()); save(); render(); }
-  else if (act === 'newproc') { const prev = JSON.stringify(st.D.proc);
-    const o = st.D.proc; st.D.proc = {langs:[...o.langs], by:Object.fromEntries(o.langs.map(l => [l, procLang(o.by[l]?.com !== false)]))}; Object.keys(st.D.sent).filter(k => k.startsWith('proc_')).forEach(k => delete st.D.sent[k]); save(); render();
-    toast('Post vidé', () => { st.D.proc = JSON.parse(prev); save(); render(); }); }
+  else if (act === 'newproc') { const key = view() === 'msgprocess' ? 'mproc' : 'proc', o = PSTORE(), prev = JSON.stringify(o);
+    st.D[key] = {langs:[...o.langs], by:Object.fromEntries(o.langs.map(l => [l, procLang(o.by[l]?.com !== false)]))}; if (key === 'proc') Object.keys(st.D.sent).filter(k => k.startsWith('proc_')).forEach(k => delete st.D.sent[k]); save(); render();
+    toast('Post vidé', () => { st.D[key] = JSON.parse(prev); save(); render(); }); }
+  else if (act === 'mpcopy') { copyRich(mpT(b.dataset.l), 'Message copié : colle-le dans LinkedIn avec ⌘V'); }
+  else if (act === 'subjreset') { delete st.S.subj[id]; save(); keepScroll(render); }
   else if (act === 'newrh') { const prev = JSON.stringify(st.D.rh);
     st.D.rh = {appr: st.D.rh.appr, link:'', com:{}, cCom:''}; delete st.D.sent.rh; delete st.D.sent.rhc; save(); render();
     toast('Lien et commentaires vidés', () => { st.D.rh = JSON.parse(prev); save(); render(); }); }
