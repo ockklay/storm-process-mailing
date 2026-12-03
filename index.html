@@ -231,6 +231,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
       <a href="#responsable" data-tab="responsable">Responsable</a>
       <a href="#carnet" data-tab="carnet">Carnet d’adresses</a>
       <a href="#textes" data-tab="textes">Textes mail</a>
+      <a href="#textesmsg" data-tab="textesmsg">Textes messages</a>
       <a href="#categories" data-tab="categories">Catégories de mails</a>
     </div>
     <a href="#compte" data-tab="compte" class="acct"><b><i class="dot" id="syncDot"></i>Compte</b><span id="acctSub">Enregistré sur cet appareil</span></a>
@@ -380,7 +381,7 @@ As for the commentary, here is one we have already written, in case you need it.
 Best regards,`},
 ];
 TPL.push(
-  {k:'mp_fr_sans', g:'Message process', label:'FR · sans commentaire', note:'{auteur} est ton prénom (réglé dans Compte).', vars:['salutation','auteur','lien'], def:`{salutation}
+  {k:'mp_fr_sans', g:'Message process', label:'FR · sans commentaire', note:'{auteur} est ton prénom (réglé dans Compte), {responsable} celui de ton responsable (réglé dans Responsable).', vars:['salutation','auteur','lien','responsable'], def:`{salutation}
 
 {auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionné : {lien}
 
@@ -391,7 +392,7 @@ C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieu
 - enregistrer
 
 Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.`},
-  {k:'mp_fr_avec', g:'Message process', label:'FR · avec commentaire', vars:['salutation','auteur','lien','commentaires'], def:`{salutation}
+  {k:'mp_fr_avec', g:'Message process', label:'FR · avec commentaire', vars:['salutation','auteur','lien','commentaires','responsable'], def:`{salutation}
 
 {auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionné : {lien}
 
@@ -405,7 +406,7 @@ Concernant le commentaire, en voici un déjà rédigé si besoin.
 {commentaires}
 
 Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.`},
-  {k:'mp_en_sans', g:'Message process', label:'EN / DE / IT / ES / PL / NL · sans commentaire', vars:['salutation','auteur','lien'], def:`{salutation}
+  {k:'mp_en_sans', g:'Message process', label:'EN / DE / IT / ES / PL / NL · sans commentaire', vars:['salutation','auteur','lien','responsable'], def:`{salutation}
 
 {auteur}, our Community Manager for Stormshield, has just published a LinkedIn post in which you are mentioned: {lien}
 
@@ -418,7 +419,7 @@ Now we need you to increase the visibility of the post. Several quick actions ca
 I am available if you need help with your comment or if you have any questions about this.
 
 Best regards,`},
-  {k:'mp_en_avec', g:'Message process', label:'EN / DE / IT / ES / PL / NL · avec commentaire', vars:['salutation','auteur','lien','commentaires'], def:`{salutation}
+  {k:'mp_en_avec', g:'Message process', label:'EN / DE / IT / ES / PL / NL · avec commentaire', vars:['salutation','auteur','lien','commentaires','responsable'], def:`{salutation}
 
 {auteur}, our Community Manager for Stormshield, has just published a LinkedIn post in which you are mentioned: {lien}
 
@@ -895,19 +896,20 @@ const VKEY = (kind, n) => 'v_' + kind + '_' + n;
 const getVar = (kind, n) => (st.S.vtxt || {})[VKEY(kind, n)] ?? VARIANTES[kind][n];
 const getTV = (i, n) => (st.S.vtxt || {})[VKEY('team' + i, n)] ?? TEAM_VARIANTES[i][n];
 const TXT_TABS = [
-  {id:'veille', label:'Veille Matin', g:'Veille Matin'},
-  {id:'rh', label:'RH Mercredi', g:'RH Mercredi'},
-  {id:'process', label:'Mail process', g:'Mail process'},
-  {id:'msgmanager', label:'Recrutement teams', tpl:['msg_manager','msg_team'], vars:[['mgr','Message 1 · commentaire du manager',['techno','ville']],['rh1','Message 2 · commentaire RH-1',['techno','ville']],['rh2','Message 2 · commentaire RH-2',['poste']],['rh3','Message 2 · commentaire RH-3',['poste']]]},
-  {id:'msgteam', label:'Recrutement team RH', tpl:['msg_team'], team:true},
-  {id:'msgprocess', label:'Message process', g:'Message process'}];
+  {id:'veille', kind:'mail', label:'Veille Matin', g:'Veille Matin'},
+  {id:'rh', kind:'mail', label:'RH Mercredi', g:'RH Mercredi'},
+  {id:'process', kind:'mail', label:'Mail process', g:'Mail process'},
+  {id:'msgmanager', kind:'msg', label:'Recrutement teams', tpl:['msg_manager','msg_team'], vars:[['mgr','Message 1 · commentaire du manager',['techno','ville']],['rh1','Message 2 · commentaire RH-1',['techno','ville']],['rh2','Message 2 · commentaire RH-2',['poste']],['rh3','Message 2 · commentaire RH-3',['poste']]]},
+  {id:'msgteam', kind:'msg', label:'Recrutement team RH', tpl:['msg_team'], team:true},
+  {id:'msgprocess', kind:'msg', label:'Message process', g:'Message process'}];
 const varBlock = (vid, lab, def, cur, vars) => { const mod = cur !== def;
   return `<div class="tpl"><div class="tplh"><label class="lab" for="tpl-${vid}">${esc(lab)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
     <button class="btn ghost sm" data-act="varreset" data-id="${vid}" ${mod ? '' : 'disabled'}>Texte d’origine</button></div>
     ${vars && vars.length ? `<div class="vars">${vars.map(v => `<button class="var" data-ins="{${v}}" data-id="${vid}">{${v}}</button>`).join('')}</div>` : ''}
     <textarea id="tpl-${vid}" data-k="vtxt" data-id="${vid}" rows="3" spellcheck="true" style="min-height:96px;height:96px">${esc(cur)}</textarea></div>`; };
-function renderTextes(){
-  const T = TXT_TABS.find(t => t.id === st.S.tplCat) || TXT_TABS[0];
+function renderTextes(kind){
+  const TABS = TXT_TABS.filter(t => t.kind === kind), ck = kind === 'msg' ? 'tplCatMsg' : 'tplCat';
+  const T = TABS.find(t => t.id === st.S[ck]) || TABS[0];
   const tpls = t => t.g ? TPL.filter(x => x.g === t.g) : t.tpl.map(k => TPL_BY[k]);
   const count = t => (t.g ? SUBJ_LIST(t.g).length : 0) + tpls(t).length + (t.vars ? t.vars.reduce((a, v) => a + VARIANTES[v[0]].length - 1, 0) : 0) + (t.team ? TEAM_VARIANTES.reduce((a, x) => a + x.length, 0) : 0);
   const tplHTML = t => { const mod = st.S.tpl && typeof st.S.tpl[t.k] === 'string' && st.S.tpl[t.k] !== t.def;
@@ -919,11 +921,11 @@ function renderTextes(){
         ${T.id === 'msgteam' && t.k === 'msg_team' ? '<p class="hint">Ce texte est le même que le message 2 de Recrutement teams.</p>' : ''}
         <textarea id="tpl-${t.k}" data-k="tpl" data-id="${t.k}" rows="12" spellcheck="true">${esc(tplText(t.k))}</textarea></div>`; };
   const subs = T.g ? SUBJ_LIST(T.g) : [];
-  return `<div class="strip"><h2>Textes mail</h2></div>
+  return `<div class="strip"><h2>${kind === 'msg' ? 'Textes messages' : 'Textes mail'}</h2></div>
   <div class="optpage">
     <section class="panel">
       <p class="hint">Choisis une catégorie : tu ne vois que ses objets, ses textes et ses variantes. Modifie-les ici et tous les brouillons se mettent à jour. Les mots entre accolades sont remplis automatiquement : clique sur une étiquette pour l’insérer à l’endroit du curseur.</p>
-      <div class="tplnav" role="group" aria-label="Catégorie">${TXT_TABS.map(t => `<button class="chip" data-tplg="${t.id}" aria-pressed="${t === T}">${esc(t.label)} <small>${count(t)}</small></button>`).join('')}</div>
+      <div class="tplnav" role="group" aria-label="Catégorie">${TABS.map(t => `<button class="chip" data-tplg="${t.id}" aria-pressed="${t === T}">${esc(t.label)} <small>${count(t)}</small></button>`).join('')}</div>
       ${subs.length ? `<h4 class="tg">Objets des mails</h4>` + subjBlock(T.g) : ''}
       <h4 class="tg">Textes</h4>${tpls(T).map(tplHTML).join('')}
       ${T.vars ? T.vars.map(([kind, lab, vv]) => `<h4 class="tg">Variantes · ${esc(lab)}</h4>` + VARIANTES[kind].slice(1).map((d, k) => varBlock(VKEY(kind, k + 1), 'Variante ' + (k + 1), d, getVar(kind, k + 1), vv)).join('')).join('') : ''}
@@ -949,7 +951,7 @@ function renderAccueil(){
       ${(() => { const L = [['msgmanager','Recrutement teams'],['msgteam','Recrutement team RH'],['msgprocess','Message process']].filter(([k]) => !HID[k]);
         return L.length ? `<div class="hcard"><i class="ic" aria-hidden="true">✎</i><b>Préparer un message</b><span>Choisis le message à préparer :</span><div class="hlinks">${L.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</div></div>` : ''; })()}
       ${card('carnet', '☷', 'Mettre à jour mon carnet d’adresses', 'Ajouter, modifier ou importer des contacts', nc + ' contact' + (nc > 1 ? 's' : ''))}
-      ${card('textes', '✐', 'Mettre à jour des textes', 'Objets, textes et variantes, par catégorie', '')}
+      <div class="hcard"><i class="ic" aria-hidden="true">✐</i><b>Mettre à jour des textes</b><span>Objets, textes et variantes, par catégorie :</span><div class="hlinks"><a href="#textes">Textes mail</a><a href="#textesmsg">Textes messages</a></div></div>
     </div>
     ${['veille','rh','process','msgmanager','msgteam','msgprocess'].every(k => HID[k]) ? '<p class="me">Toutes les catégories de mails sont masquées : remets-en une dans <a href="#categories">Options &gt; Catégories de mails</a>.</p>' : ''}
     ${name ? '' : '<p class="me">Pour que je te salue par ton prénom, ajoute-le dans <a href="#compte">Compte</a>.</p>'}
@@ -1002,7 +1004,7 @@ function refresh(){
   if (ch) ch.innerHTML = VON().map(v => { const n = linksOf(v.id).length, s = st.D.sent[v.id];
     return `<button class="chip${s?' sent':''}" data-jump="${v.id}">${v.code} <b>${s?'✓':n}</b></button>`; }).join('');
 }
-function view(){ const h = location.hash.slice(1); return ['veille','rh','process','msgmanager','msgteam','msgprocess','responsable','carnet','textes','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+function view(){ const h = location.hash.slice(1); return ['veille','rh','process','msgmanager','msgteam','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
 const full = c => [c.first, c.last].filter(Boolean).join(' ').trim();
 const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
   return (st.S.contacts||[]).find(c => full(c).toLowerCase() === x || (c.first + ' ' + c.last + ' · ' + c.email).toLowerCase() === x) || null; };
@@ -1012,7 +1014,7 @@ const NAV = {stack:[], cur:null, back:false};
 function keepScroll(fn){ const el = [...document.querySelectorAll('.opts, main, .wall, .body')].map(e => [e, e.scrollTop]), y = window.scrollY; fn(); requestAnimationFrame(() => {}); const now = [...document.querySelectorAll('.opts, main, .wall, .body')]; el.forEach(([e, t], k) => { const n = document.body.contains(e) ? e : now[k]; if (n) n.scrollTop = t; }); window.scrollTo(0, y); }
 function render(){
   { const v0 = view(); if (NAV.cur && NAV.cur !== v0 && !NAV.back) NAV.stack.push(NAV.cur); if (NAV.stack.length > 30) NAV.stack.shift(); NAV.back = false; NAV.cur = v0; }
-  const sv = ['responsable','carnet','textes','categories'].includes(view());
+  const sv = ['responsable','carnet','textes','textesmsg','categories'].includes(view());
   if (sv) setOpt(true);
   $('#optbtn').classList.toggle('cur', sv);
   const HID = st.S.hidden || {}, MC = [['veille','Veille'],['rh','RH'],['process','process']];
@@ -1031,7 +1033,7 @@ function render(){
   });
   const rhTab = document.querySelector('[data-tab=rh]');
   rhTab.querySelector('b').innerHTML = 'RH Mercredi' + (new Date().getDay() === 3 ? ' <small>aujourd’hui</small>' : '');
-  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes() : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : v === 'msgprocess' ? renderProc(true) : renderVeille();
+  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes('mail') : v === 'textesmsg' ? renderTextes('msg') : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : v === 'msgprocess' ? renderProc(true) : renderVeille();
   const strip = app.querySelector('.strip');
   if (strip && NAV.stack.length) strip.insertAdjacentHTML('afterbegin', '<button class="btn back" data-act="back" aria-label="Retour à l’écran précédent">‹ Retour</button>');
   refresh();
@@ -1116,7 +1118,7 @@ app.addEventListener('click', e => {
   if (b.dataset.ins) { const ta = document.getElementById('tpl-' + id); const a = ta.selectionStart ?? ta.value.length, z = ta.selectionEnd ?? a;
     ta.value = ta.value.slice(0, a) + b.dataset.ins + ta.value.slice(z); ta.focus(); ta.selectionStart = ta.selectionEnd = a + b.dataset.ins.length;
     ta.dispatchEvent(new Event('input', {bubbles:true})); return; }
-  if (b.dataset.tplg) { e.preventDefault(); st.S.tplCat = b.dataset.tplg; save(); render(); const o = app.querySelector('.optpage'); if (o) o.scrollTop = 0; window.scrollTo(0, 0); return; }
+  if (b.dataset.tplg) { e.preventDefault(); st.S[view() === 'textesmsg' ? 'tplCatMsg' : 'tplCat'] = b.dataset.tplg; save(); render(); const o = app.querySelector('.optpage'); if (o) o.scrollTop = 0; window.scrollTo(0, 0); return; }
   if (act === 'back') { const prev = NAV.stack.pop(); if (prev) { NAV.back = true; location.hash = prev; } return; }
   if (act === 'logout') { window.__stormLogout && window.__stormLogout(); return; }
   if (act === 'login') { const g = document.getElementById('login'); if (g) g.hidden = false; return; }
