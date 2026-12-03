@@ -476,9 +476,9 @@ function fill(k, vars, optional = []){
   if (drop.length) src = src.split('\n').filter(l => !drop.some(o => l.includes('{' + o + '}'))).join('\n').replace(/\n{3,}/g, '\n\n');
   vars = {responsable: boss(), ...vars};
   const out = [];
-  for (const part of src.split(/(\{[a-z_]+\})/)) {
-    const m = part.match(/^\{([a-z_]+)\}$/);
-    if (m && m[1] in vars) { const v = vars[m[1]]; Array.isArray(v) ? out.push(...v) : out.push(v); }
+  for (const part of src.split(/(\{[A-Za-z_]+\})/)) {
+    const m = part.match(/^\{([A-Za-z_]+)\}$/), key = m && m[1].toLowerCase();
+    if (m && key in vars) { const v = vars[key]; Array.isArray(v) ? out.push(...v) : out.push(v); }
     else if (part) out.push(part);
   }
   return out;
@@ -533,7 +533,7 @@ const procFresh = () => ({langs:['fr'], by:{fr:procLang()}});
 const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : st.D.proc;
 const procOf = (id, S = PSTORE()) => (S.by[id] ||= procLang());
 const mpT = id => { const q = procOf(id, st.D.mproc ||= procFresh()), P = q.people.filter(p => !p.hide), fr = id === 'fr', withCom = q.com && q.people.some(p => !p.hide && (p.com||'').trim());
-  return fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans'), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.S.me || '', 'ton prénom'), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)}); };
+  return fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans'), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.D.mproc.auteur || st.S.me || '', 'ton prénom'), ...((st.D.mproc.resp || '').trim() ? {responsable: {v: st.D.mproc.resp.trim()}} : {}), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)}); };
 const RH_SUBJECT = 'Post RH LinkedIn Stormshield - Like, comment & save';
 const APPROCHES = [
   {id:'equipe', name:'Approche Équipe', manager:false, group:(...a) => rhGroupBody('rh_equipe', ...a)},
@@ -707,6 +707,9 @@ function renderProc(isMsg){
   const M = isMsg ? [] : mails().filter(m => m.tab === 'process');
   return `<div class="strip"><h2>${isMsg ? 'Message process' : 'Mail process'}</h2><button class="btn" data-act="newproc">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
+      ${isMsg ? `<div class="grp"><h3>Signature</h3><p class="hint">Remplacent {auteur} et {responsable} dans les messages. Vide = ton prénom (Compte) et ton responsable (Responsable).</p>
+        <div class="two-col"><div><label class="lab" for="mpauteur">Auteur</label><input type="text" id="mpauteur" data-k="mpauteur" value="${esc(pr.auteur || '')}" placeholder="${esc((st.S.me || '').trim() || 'Ton prénom')}" autocomplete="off"></div>
+        <div><label class="lab" for="mpresp">Responsable</label><input type="text" id="mpresp" data-k="mpresp" value="${esc(pr.resp || '')}" placeholder="${esc(boss())}" autocomplete="off"></div></div></div>` : ''}
       <div class="grp"><h3>Langues du post</h3><p class="hint">Coche une ou plusieurs langues : un ${isMsg ? 'message' : 'mail'} par langue.</p>
         <div class="seg five" role="group" aria-label="Langues">${PROC.map(x => `<button data-lang="${x.id}" aria-pressed="${pr.langs.includes(x.id)}"><b>${x.code}</b><small>${esc(x.short || x.name)}</small></button>`).join('')}</div></div>
       ${L.map(pl => { const q = procOf(pl.id); return `<div class="grp" id="m-proc_${pl.id}">
@@ -789,8 +792,8 @@ const VARIANTES = {
     "À la recherche d'un environnement stimulant pour grandir dans la cybersécurité ? En plus de ce recrutement de {poste}, venez voir toutes nos opportunités chez Stormshield 👉 https://careers.stormshield.eu"]
 };
 function fillStr(src, vars){ const out = [];
-  for (const part of src.split(/(\{[a-z_]+\})/)) { const m = part.match(/^\{([a-z_]+)\}$/);
-    if (m && m[1] in vars) { const v = vars[m[1]]; Array.isArray(v) ? out.push(...v) : out.push(v); } else if (part) out.push(part); }
+  for (const part of src.split(/(\{[A-Za-z_]+\})/)) { const m = part.match(/^\{([A-Za-z_]+)\}$/), key = m && m[1].toLowerCase();
+    if (m && key in vars) { const v = vars[key]; Array.isArray(v) ? out.push(...v) : out.push(v); } else if (part) out.push(part); }
   return out; }
 const varTokens = (kind, n, vars) => n ? fillStr(getVar(kind, n), vars) : fill(VARIANTES[kind][0], vars);
 const msgVars = M => ({techno: f(M.techno, 'techno'), ville: f(M.ville, 'ville'), accroche: f(M.accroche, 'accroche'), poste: f(M.poste, 'intitulé du poste')});
@@ -1085,6 +1088,8 @@ app.addEventListener('input', e => {
   else if (k === 'cmail') st.S.c.email = t.value;
   else if (k === 'ccom') st.D.rh.cCom = t.value;
   else if (k === 'plink') procOf(t.dataset.l).link = t.value;
+  else if (k === 'mpauteur') PSTORE().auteur = t.value;
+  else if (k === 'mpresp') PSTORE().resp = t.value;
   else if (k === 'qname') { const p = procOf(t.dataset.l).people.find(p => p.id === id), c = pick(t.value);
     if (c) { t.value = full(c); p.email = c.email || p.email; const em = t.parentElement.querySelector('[data-k=qmail]'); if (em) em.value = p.email; }
     p.name = t.value; }
@@ -1160,7 +1165,7 @@ app.addEventListener('click', e => {
   else if (act === 'qadd') { procOf(b.dataset.l).people.push(newP()); save(); render(); const P = app.querySelectorAll(`[data-k=qname][data-l=${b.dataset.l}]`); P[P.length-1].focus(); }
   else if (act === 'qdel') { const q = procOf(b.dataset.l); q.people = q.people.filter(p => p.id !== id); if (!q.people.length) q.people.push(newP()); save(); render(); }
   else if (act === 'newproc') { const key = view() === 'msgprocess' ? 'mproc' : 'proc', o = PSTORE(), prev = JSON.stringify(o);
-    st.D[key] = {langs:[...o.langs], by:Object.fromEntries(o.langs.map(l => [l, procLang(o.by[l]?.com !== false)]))}; if (key === 'proc') Object.keys(st.D.sent).filter(k => k.startsWith('proc_')).forEach(k => delete st.D.sent[k]); save(); render();
+    st.D[key] = {auteur:o.auteur, resp:o.resp, langs:[...o.langs], by:Object.fromEntries(o.langs.map(l => [l, procLang(o.by[l]?.com !== false)]))}; if (key === 'proc') Object.keys(st.D.sent).filter(k => k.startsWith('proc_')).forEach(k => delete st.D.sent[k]); save(); render();
     toast('Post vidé', () => { st.D[key] = JSON.parse(prev); save(); render(); }); }
   else if (act === 'mpcopy') { copyRich(mpT(b.dataset.l), 'Message copié : colle-le dans LinkedIn avec ⌘V'); }
   else if (act === 'subjreset') { delete st.S.subj[id]; save(); keepScroll(render); }
