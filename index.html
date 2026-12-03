@@ -379,6 +379,61 @@ As for the commentary, here is one we have already written, in case you need it.
 Best regards,`},
 ];
 TPL.push(
+  {k:'mp_fr_sans', g:'Message process', label:'FR · sans commentaire', note:'{auteur} est ton prénom (réglé dans Compte).', vars:['salutation','auteur','lien'], def:`{salutation}
+
+{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionné : {lien}
+
+C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si vous les réalisez dans l’heure qui suit la publication, comme :
+- commenter,
+- liker,
+- republier
+- enregistrer
+
+Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.`},
+  {k:'mp_fr_avec', g:'Message process', label:'FR · avec commentaire', vars:['salutation','auteur','lien','commentaires'], def:`{salutation}
+
+{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionné : {lien}
+
+C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si vous les réalisez dans l’heure qui suit la publication, comme :
+- commenter,
+- liker,
+- republier
+- enregistrer
+
+Concernant le commentaire, en voici un déjà rédigé si besoin.
+{commentaires}
+
+Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.`},
+  {k:'mp_en_sans', g:'Message process', label:'EN / DE / IT / ES / PL / NL · sans commentaire', vars:['salutation','auteur','lien'], def:`{salutation}
+
+{auteur}, our Community Manager for Stormshield, has just published a LinkedIn post in which you are mentioned: {lien}
+
+Now we need you to increase the visibility of the post. Several quick actions can have a huge impact, especially if you do them within an hour of publication, such as:
+- commenting,
+- liking,
+- repost
+- save
+
+I am available if you need help with your comment or if you have any questions about this.
+
+Best regards,`},
+  {k:'mp_en_avec', g:'Message process', label:'EN / DE / IT / ES / PL / NL · avec commentaire', vars:['salutation','auteur','lien','commentaires'], def:`{salutation}
+
+{auteur}, our Community Manager for Stormshield, has just published a LinkedIn post in which you are mentioned: {lien}
+
+Now we need you to increase the visibility of the post. Several quick actions can have a huge impact, especially if you do them within an hour of publication, such as:
+- commenting,
+- liking,
+- repost
+- save
+
+As for the commentary, here is one we have already written, in case you need it.
+
+{commentaires}
+
+I am available if you need help with your comment or if you have any questions about this.
+
+Best regards,`},
   {k:'msg_manager', g:'Messages', label:'Message 1 · manager (Salut …)', note:'{intro_commentaires} devient « Voici un commentaire déjà rédigé si besoin : » ou « Voici des commentaires déjà rédigés si besoin : » selon le nombre. Les deux lignes disparaissent s’il n’y a aucun commentaire.', vars:['prenom','lien','intro_commentaires','commentaires','responsable'], def:`Salut {prenom},
 
 On vient de publier un post à propos d’un recrutement dans ton équipe, dans lequel tu es mentionné : {lien}
@@ -475,7 +530,8 @@ const procLang = (com = true) => ({com, link:'', people:[newP()]});
 const procFresh = () => ({langs:['fr'], by:{fr:procLang()}});
 const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : st.D.proc;
 const procOf = (id, S = PSTORE()) => (S.by[id] ||= procLang());
-const mpT = id => { const pl = PROC.find(x => x.id === id), q = procOf(id, st.D.mproc ||= procFresh()); return pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link); };
+const mpT = id => { const q = procOf(id, st.D.mproc ||= procFresh()), P = q.people.filter(p => !p.hide), fr = id === 'fr', withCom = q.com && q.people.some(p => !p.hide && (p.com||'').trim());
+  return fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans'), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.S.me || '', 'ton prénom'), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)}); };
 const RH_SUBJECT = 'Post RH LinkedIn Stormshield - Like, comment & save';
 const APPROCHES = [
   {id:'equipe', name:'Approche Équipe', manager:false, group:(...a) => rhGroupBody('rh_equipe', ...a)},
