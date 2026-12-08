@@ -456,10 +456,11 @@ Je te joins ici le post à publier sur Linkedin en mode collaboratif et les mess
 **Voici les messages LinkedIn :**
 
 {messages}`},
-  {k:'mrh_mail1', g:'Message RH', label:'Mail au responsable (semaine 1 · Stormshield)', note:'Pas de post à joindre : c’est toi qui publies. {destinataire} = ton responsable, qui envoie les messages.', vars:['destinataire','messages'], def:`Hello {destinataire},
+  {k:'mrh_mail1', g:'Message RH', label:'Mail au responsable (semaine 1 · Stormshield)', note:'Pas de post à joindre : c’est toi qui publies. {destinataire} = ton responsable, qui envoie les messages. {lien} = le lien du post.', vars:['destinataire','lien','messages'], def:`Hello {destinataire},
 
 J’espère que tu vas bien ?
-Le post LinkedIn du mercredi est publié sur la page Stormshield. Je te joins ici les messages du jour à envoyer via messagerie Linkedin.
+Le post LinkedIn du mercredi est publié sur la page Stormshield : {lien}
+Je te joins ici les messages du jour à envoyer via messagerie Linkedin.
 
 ---------------------------------
 **Voici les messages LinkedIn :**
@@ -472,9 +473,9 @@ Le post LinkedIn du mercredi est en ligne ! Voici des propositions de commentair
 
 Un grand merci !
 {auteur}`},
-  {k:'mrh_mgr', g:'Message RH', label:'Message LinkedIn au manager cité (approche Senior)', note:'La ligne avec {commentaire} disparaît s’il n’y a pas de commentaire.', vars:['prenom','commentaire','auteur'], def:`Bonjour {prenom},
+  {k:'mrh_mgr', g:'Message RH', label:'Message LinkedIn au manager cité (approche Senior)', note:'La ligne avec {commentaire} disparaît s’il n’y a pas de commentaire. {publie} = « Je viens de publier », ou « Chloé notre CM vient de publier » en semaine 1 (prénom pris dans Compte).', vars:['prenom','publie','commentaire','auteur'], def:`Bonjour {prenom},
 
-Je viens de publier un post LinkedIn à propos d’un recrutement dans ton équipe, dans lequel tu es mentionné.
+{publie} un post LinkedIn à propos d’un recrutement dans ton équipe, dans lequel tu es mentionné.
 C'est à toi de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si tu les réalises dans l’heure qui suit la publication, comme :
 - commenter,
 - liker,
@@ -835,6 +836,19 @@ const VARIANTES = {
     "Profil {techno} en quête d’un nouveau défi ? Notre équipe de {ville} n’attend plus que vous ! Toutes les infos sont dans l’offre en lien, n’hésitez pas à postuler.",
     "Nouveau challenge en vue à {ville} ! Si vous maîtrisez {techno} et que la cybersécurité vous attire, foncez découvrir l’offre et postulez.",
     "Et si votre prochaine mission en {techno} se jouait à {ville}, au cœur de la cybersécurité ? Lisez l’offre via le lien et tentez l’aventure avec nous !"],
+  rhc: ['msg_rh1',
+    "🚀 On recrute ! De beaux défis à relever et une équipe qui carbure ensemble. Curieux d’en savoir plus ? Tout est dans l’offre en lien 😊",
+    "🎯 Envie d’un nouveau challenge ? Missions, attentes, équipe : découvrez l’offre complète et envoyez-nous votre candidature.",
+    "🔥 Si vous aimez faire bouger les lignes, jetez un œil à cette offre détaillée et postulez en un clic via le lien.",
+    "🌱 Faites grandir votre carrière avec nous ! On recherche un nouveau talent pour rejoindre une équipe engagée. Missions, profil, cadre de travail : tout est détaillé dans l’offre.",
+    "💼 Un nouveau poste à pourvoir ! Envie de contribuer à nos projets ? Retrouvez tous les détails dans l'offre et déposez votre candidature via le lien.",
+    "🚀 Nouvelle opportunité à ne pas manquer ! Vous cherchez un projet stimulant et une équipe au top ? Tout est dans l’offre en lien, il ne reste plus qu’à postuler !"],
+  jun0: ['msg_rh1', "Jeunes diplômé(e)s, alternant(e)s, premières expériences : nos offres junior sont faites pour vous ! Toutes les opportunités sont ici 👉 https://careers.stormshield.eu", "Envie de démarrer votre carrière dans la cybersécurité ? Découvrez nos postes ouverts aux profils juniors chez Stormshield 👉 https://careers.stormshield.eu", "Premier poste, premier grand défi ? Nos équipes accueillent des talents juniors, à découvrir sur 👉 https://careers.stormshield.eu"],
+  jun1: ['msg_rh1', "Lancez-vous dans la cyber avec nous ! Stages, alternances et premiers emplois sont à découvrir sur https://careers.stormshield.eu 👏", "Débuter dans une entreprise qui accompagne la montée en compétences, ça vous tente ? Nos offres junior sont ici : https://careers.stormshield.eu 👏", "Curieux, motivé et prêt à apprendre ? Il y a sûrement une offre junior pour vous sur https://careers.stormshield.eu 👏"],
+  jun2: ['msg_rh1', "Nos offres junior n'attendent plus que vous ! Faites le premier pas sur https://careers.stormshield.eu 👏", "Un premier job dans la cybersécurité, au sein d'équipes qui transmettent ? C'est par ici : https://careers.stormshield.eu 👏", "Jeunes talents, la cyber vous ouvre ses portes ! Découvrez nos opportunités sur https://careers.stormshield.eu 👏"],
+  gif0: ['msg_rh1', "Ce gif résume bien l'ambiance 😄 Et si c'était vous la prochaine fois ? Nos offres sont ici 👉 https://careers.stormshield.eu", "On ne pouvait pas mieux le dire en image ! Envie de nous rejoindre ? 👉 https://careers.stormshield.eu", "Petit gif, grand message : on recrute ! Toutes nos offres 👉 https://careers.stormshield.eu"],
+  gif1: ['msg_rh1', "Tellement vrai 😂 Si vous aussi vous vous reconnaissez, nos offres sont à découvrir sur https://careers.stormshield.eu 👏", "L'image vaut mille mots… et nos offres aussi ! Rendez-vous sur https://careers.stormshield.eu 👏", "Ça vous parle ? Alors venez voir ce qu'on vous propose sur https://careers.stormshield.eu 👏"],
+  gif2: ['msg_rh1', "Le gif du jour 😄 Et si votre prochaine aventure commençait ici ? https://careers.stormshield.eu 👏", "On adore ! Et pour celles et ceux qui veulent nous rejoindre, c'est par ici : https://careers.stormshield.eu 👏", "Message reçu 😉 Nos postes ouverts sont à découvrir sur https://careers.stormshield.eu 👏"],
   rh2: ['msg_rh2',
     "Prêt(e) à relever un nouveau défi dans la cybersécurité ? Au-delà de ce poste de {poste}, explorez l'ensemble de nos recrutements en cours chez Stormshield 👉 https://careers.stormshield.eu",
     "La cybersécurité vous passionne et vous cherchez votre prochaine aventure ? En parallèle de cette opportunité de {poste}, consultez toutes nos offres ouvertes chez Stormshield 👉 https://careers.stormshield.eu",
@@ -976,6 +990,8 @@ const mrhWeek = () => { const m = view().match(/^msgrh([1-4])$/); return m ? +m[
 const mrhPub = N => N === 1 ? 'Stormshield' : ROTA()[N - 2];
 const mrhSender = N => N === 1 ? (mrhOf(1).resp || '').trim() || boss() : ROTA()[N - 2];
 const mrhTo = N => ROTA().filter((_, i) => N === 1 || i !== N - 2);
+const mrhLink = N => N === 1 ? f(mrhOf(1).link, 'lien du post LinkedIn') : '';
+const mrhSTxt = n => getVar('rhc', n);
 const mrhMedia = R => R.media || (R.appr === 'gif' ? 'gif' : 'pdf');
 const mrhSubj = N => N === 1 ? (st.S.subj.mrh1 ?? MRH_SUBJ1) : (st.S.subj.mrh ?? MRH_SUBJ).replace(/\{semaine\}/gi, mrhPub(N).toUpperCase());
 const MRH_APPR = [['equipe','Équipe'],['junior','Offres Junior'],['gif','Gif'],['senior','Senior']];
@@ -983,9 +999,9 @@ function mrhGroupT(N){ const R = mrhOf(N), P = mrhTo(N);
   const lines = P.flatMap((n, i) => [...(i ? ['\n\n'] : []), men(n, 'prénom'), ' : ', f(R.com[n], 'commentaire pour ' + n)]);
   return fill('mrh_groupe', {nombre: P.length === 3 ? 'trois' : 'deux', commentaires: lines, auteur: {v: mrhSender(N)}}); }
 function mrhMgrT(N){ const R = mrhOf(N);
-  return fill('mrh_mgr', {prenom: f(R.mgr, 'prénom du manager'), commentaire: (R.mgrCom || '').trim() ? {v: R.mgrCom.trim()} : '', auteur: {v: mrhSender(N)}}, ['commentaire']); }
+  return fill('mrh_mgr', {prenom: f(R.mgr, 'prénom du manager'), commentaire: (R.mgrCom || '').trim() ? {v: R.mgrCom.trim()} : '', publie: N === 1 ? ((st.S.me || '').trim() || 'Chloé') + ' notre CM vient de publier' : 'Je viens de publier', auteur: {v: mrhSender(N)}}, ['commentaire']); }
 function mrhMailT(N){ const R = mrhOf(N), msgs = [...mrhGroupT(N), ...(R.appr === 'senior' ? ['\n------\n', ...mrhMgrT(N)] : [])];
-  return N === 1 ? fill('mrh_mail1', {destinataire: {v: mrhSender(1)}, messages: msgs})
+  return N === 1 ? fill('mrh_mail1', {destinataire: {v: mrhSender(1)}, lien: mrhLink(1), messages: msgs})
     : fill('mrh_mail', {destinataire: {v: mrhPub(N)}, media: mrhMedia(R), post: f(R.post, 'texte du post LinkedIn à publier'), messages: msgs}); }
 const mrhVarTxt = (N, i, src, n) => { const R = mrhOf(N); return src === 'g' ? getTV(i, n) : fillStr(getVar(['rh2','rh3','rh2'][i] , n), {poste: {v: (R.poste || '').trim() || '[intitulé du poste]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); };
 function renderMsgRH(){
@@ -994,34 +1010,39 @@ function renderMsgRH(){
   const pl = P.join(', ').replace(/, ([^,]*)$/, ' et $1');
   return `<div class="strip"><h2>Message RH · Semaine ${N}</h2><button class="btn" data-act="newmrh">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
-      <div class="grp"><h3>1. Semaine</h3>
+      <div class="grp"><h3>Semaine</h3>
         <div class="seg" role="group" aria-label="Semaine" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(k => `<a class="segl" href="#msgrh${k}" aria-pressed="${k === N}"><b>S${k}</b><small>${esc(mrhPub(k))}${k === cw ? ' · cette sem.' : ''}</small></a>`).join('')}</div>
         <p class="hint" style="margin-top:10px">${N === cw ? 'Post de la semaine en cours' : 'Prochain post'} : <b>${esc(d)}</b>. ${N === 1 ? `Tu publies sur la page Stormshield, <b>${esc(S)}</b> envoie les messages à ${esc(pl)}.` : `<b>${esc(S)}</b> publie le post et envoie les messages à ${esc(pl)}.`}</p>
-        ${N === 1 ? `<label class="lab" for="mrhresp" style="margin-top:8px">Responsable qui envoie les messages</label><input type="text" id="mrhresp" data-k="mrhresp" value="${esc(R.resp || '')}" placeholder="${esc(boss())}" autocomplete="off">` : ''}</div>
-      <div class="grp"><h3>2. Approche</h3>
+        ${N === 1 ? `<label class="lab" for="mrhresp" style="margin-top:8px">Responsable qui envoie les messages</label><input type="text" id="mrhresp" data-k="mrhresp" value="${esc(R.resp || '')}" placeholder="${esc(boss())}" autocomplete="off">
+        <label class="lab" for="mrhlink" style="margin-top:8px">Lien du post LinkedIn</label><input type="url" id="mrhlink" inputmode="url" data-k="mrhlink" value="${esc(R.link || '')}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">` : ''}</div>
+      <div class="grp"><h3>Approche</h3>
         <div class="seg" role="group" aria-label="Approche">${MRH_APPR.map(([id, n]) => `<button data-mrhappr="${id}" aria-pressed="${id === R.appr}">${n}</button>`).join('')}</div>
         <p class="hint" style="margin-top:8px">${senior ? 'Senior : message aux RH + message au manager cité.' : 'Un message aux RH.'}</p></div>
-      ${N === 1 ? '' : `<div class="grp"><h3>3. Post à publier par ${esc(S)}</h3>
+      ${N === 1 ? '' : `<div class="grp"><h3>Post à publier par ${esc(S)}</h3>
         <label class="lab" for="mrhpost">Texte du post LinkedIn</label>
         <textarea id="mrhpost" data-k="mrhpost" rows="9" style="min-height:190px" placeholder="Et vous si deveniez … chez @Stormshield ?" aria-label="Texte du post LinkedIn">${esc(R.post || '')}</textarea>
         <label class="lab" style="margin-top:8px">Fichier associé</label>
         <div class="seg" role="group" aria-label="Fichier associé" style="grid-template-columns:repeat(2,1fr)">${[['pdf','PDF'],['gif','GIF']].map(([id, n]) => `<button data-mrhmedia="${id}" aria-pressed="${id === med}">${n}</button>`).join('')}</div>
         <p class="hint" style="margin-top:6px">Pense à joindre le ${med.toUpperCase()} au mail, sous le texte du post.</p></div>`}
-      <div class="grp"><h3>${N === 1 ? 3 : 4}. Offre</h3>
-        <div class="two-col"><div><label class="lab" for="mrhtech">Techno</label><input type="text" id="mrhtech" data-k="mrhtech" value="${esc(R.techno ?? '')}" placeholder="C/C++" autocomplete="off"></div>
-        <div><label class="lab" for="mrhville">Ville</label><input type="text" id="mrhville" data-k="mrhville" value="${esc(R.ville ?? '')}" placeholder="Paris" autocomplete="off"></div></div>
-        <label class="lab" for="mrhposte" style="margin-top:8px">Offre de … (variantes O)</label>
-        <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste || '')}" placeholder="Key Account Manager Défense" autocomplete="off"></div>
-      <div class="grp"><h3>${N === 1 ? 4 : 5}. Commentaires des RH</h3><p class="hint">G = commentaire général, O = commentaire sur l’offre. Modifie le texte si besoin.</p>
-        ${P.map((n, i) => `<div class="person mgr" style="margin-top:10px"><b style="font-size:15px">@${esc(n)}</b>
-          ${vchips('mrhg', n, i, -1, ['G1','G2','G3','G4','G5'], 0)}
-          ${vchips('mrho', n, i, -1, ['O1','O2','O3'], 1)}
+      ${senior ? `<div class="grp"><h3>Offre</h3>
+        <label class="lab" for="mrhposte">Offre de … (variantes O)</label>
+        <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste || '')}" placeholder="Key Account Manager Défense" autocomplete="off"></div>` : ''}
+      <div class="grp"><h3>Commentaires des RH</h3><p class="hint">Les variantes suivent l’approche : ${({equipe:'G1 à G5 = équipe', junior:'J1 à J3 = offres junior', gif:'F1 à F3 = gif', senior:'O1 à O3 = l’offre (reprend « Offre de … »)'})[R.appr] || ''}${N === 1 ? '. Choisis la RH en charge du recrutement : elle n’a que les commentaires spécifiques S1 à S6, les autres gardent G et O' : ''}. Modifie le texte si besoin.</p>
+        ${N === 1 ? `<label class="lab" style="margin-top:8px">RH en charge de ce recrutement</label><div class="seg" role="group" aria-label="RH en charge" style="grid-template-columns:repeat(4,1fr)">${['', ...P].map(n => `<button data-mrhcharge="${esc(n || '-')}" aria-pressed="${(R.charge || '') === n}">${esc(n || 'Aucun')}</button>`).join('')}</div>` : ''}
+        ${P.map((n, i) => `<div class="person mgr" style="margin-top:10px"><b style="font-size:15px">@${esc(n)}</b>${N === 1 && R.charge === n ? ' <span style="font-size:13px;color:var(--blue);font-weight:600">· en charge du recrutement</span>' : ''}
+          ${N === 1 && R.charge === n ? vchips('mrhs', n, i, R.sv || 1, ['S1','S2','S3','S4','S5','S6'], 1)
+            : R.appr === 'equipe' ? vchips('mrhg', n, i, -1, ['G1','G2','G3','G4','G5'], 0)
+            : R.appr === 'junior' ? vchips('mrhj', n, i, -1, ['J1','J2','J3'], 1)
+            : R.appr === 'gif' ? vchips('mrhf', n, i, -1, ['F1','F2','F3'], 1)
+            : vchips('mrho', n, i, -1, ['O1','O2','O3'], 1)}
           <textarea data-k="mrhcom" data-id="${esc(n)}" placeholder="Commentaire pour ${esc(n)}" aria-label="Commentaire ${esc(n)}">${esc(R.com[n] || '')}</textarea></div>`).join('')}</div>
-      ${senior ? `<div class="grp"><h3>${N === 1 ? 5 : 6}. Manager cité</h3>
+      ${senior ? `<div class="grp"><h3>Manager cité</h3>
         <input type="text" list="dl-contacts" autocomplete="off" data-k="mrhmgr" value="${esc(R.mgr || '')}" placeholder="Prénom du manager" aria-label="Prénom du manager">
+        <div class="two-col" style="margin-top:8px"><div><label class="lab" for="mrhtech">Techno</label><input type="text" id="mrhtech" data-k="mrhtech" value="${esc(R.techno ?? '')}" placeholder="C/C++" autocomplete="off"></div>
+        <div><label class="lab" for="mrhville">Ville</label><input type="text" id="mrhville" data-k="mrhville" value="${esc(R.ville ?? '')}" placeholder="Paris" autocomplete="off"></div></div>
+        <p class="hint">Techno et ville servent seulement aux variantes 1 à 3 du manager.</p>
         ${vchips('mrhm', '', 0, -1, ['1','2','3'], 1)}
-        <textarea data-k="mrhmgrcom" placeholder="Commentaire pour le manager (facultatif)" aria-label="Commentaire manager">${esc(R.mgrCom || '')}</textarea>
-        <p class="hint">Les variantes reprennent la techno et la ville du bloc Offre.</p></div>` : ''}
+        <textarea data-k="mrhmgrcom" placeholder="Commentaire pour le manager (facultatif)" aria-label="Commentaire manager">${esc(R.mgrCom || '')}</textarea></div>` : ''}
       <div class="grp"><h3>Roulement</h3><p class="hint">Réglé une fois. S1 = Stormshield.</p>
         ${[0,1,2].map(i => `<label class="lab" for="rota${i}" style="margin-top:6px">Semaine ${i + 2}</label><input type="text" id="rota${i}" data-k="rota" data-i="${i}" value="${esc((st.S.rota || [])[i] || '')}" placeholder="${esc(['William','Alaix','Gauthier'][i])}" autocomplete="off">`).join('')}</div>
     </aside><div class="wall one">
@@ -1033,16 +1054,16 @@ function renderMsgRH(){
 }
 function rhTextes(tplHTML){
   const V = (kind, lab, vv) => `<h4 class="tg">${esc(lab)}</h4>` + VARIANTES[kind].slice(1).map((d, k) => varBlock(VKEY(kind, k + 1), 'Variante ' + (k + 1), d, getVar(kind, k + 1), vv)).join('');
-  const G = TEAM_VARIANTES.map((L, i) => `<h4 class="tg">Commentaires généraux G1 à G5 · ${['1re', '2e', '3e'][i]} personne</h4>` + L.map((d, n) => varBlock(VKEY('team' + i, n), 'G' + (n + 1), d, getTV(i, n))).join('')).join('');
+  const G = TEAM_VARIANTES.map((L, i) => `<h4 class="tg">Approche Équipe · G1 à G5 · ${['1re', '2e', '3e'][i]} personne</h4>` + L.map((d, n) => varBlock(VKEY('team' + i, n), 'G' + (n + 1), d, getTV(i, n))).join('')).join('');
   return `<h4 class="tg">Textes du mail Message RH</h4><p class="hint">Le mail complet de Message RH : le mail, puis les messages LinkedIn à envoyer.</p>${['mrh_mail', 'mrh_mail1', 'mrh_groupe', 'mrh_mgr'].map(k => tplHTML(TPL_BY[k])).join('')}
     <h3 style="margin-top:26px">Variantes de commentaires</h3><p class="hint">Les mêmes variantes servent dans Message RH, Recrutement teams et Recrutement team RH.</p>
-    ${G}${V('rh2', 'Commentaires offre O1 à O3 · 1re et 3e personne ({poste})', ['poste'])}${V('rh3', 'Commentaires offre O1 à O3 · 2e personne ({poste})', ['poste'])}${V('mgr', 'Commentaires du manager cité 1 à 3', ['techno', 'ville'])}${V('rh1', 'Commentaires RH-1 (Recrutement teams)', ['techno', 'ville'])}
+    ${G}${[0, 1, 2].map(i => V('jun' + i, 'Approche Offres Junior · J1 à J3 · ' + ['1re', '2e', '3e'][i] + ' personne', [])).join('')}${[0, 1, 2].map(i => V('gif' + i, 'Approche Gif · F1 à F3 · ' + ['1re', '2e', '3e'][i] + ' personne', [])).join('')}${V('rh2', 'Approche Senior · O1 à O3 · 1re et 3e personne ({poste})', ['poste'])}${V('rh3', 'Approche Senior · O1 à O3 · 2e personne ({poste})', ['poste'])}${V('mgr', 'Commentaires du manager cité 1 à 3', ['techno', 'ville'])}${V('rhc', 'Commentaires spécifiques S1 à S6 · RH en charge du recrutement (semaine 1)', [])}${V('rh1', 'Commentaires RH-1 (Recrutement teams)', ['techno', 'ville'])}
     <details class="tpl" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700">Textes des catégories Recrutement teams et Recrutement team RH</summary>${['msg_manager', 'msg_team'].map(k => tplHTML(TPL_BY[k])).join('')}</details>`; }
 function renderTextes(kind){
   const TABS = TXT_TABS.filter(t => t.kind === kind), ck = kind === 'msg' ? 'tplCatMsg' : 'tplCat';
   const T = TABS.find(t => t.id === st.S[ck]) || TABS[0];
   const tpls = t => t.g ? TPL.filter(x => x.g === t.g) : t.tpl.map(k => TPL_BY[k]);
-  const count = t => (t.g ? SUBJ_LIST(t.g).length : 0) + tpls(t).length + (t.vars ? t.vars.reduce((a, v) => a + VARIANTES[v[0]].length - 1, 0) : 0) + (t.team ? TEAM_VARIANTES.reduce((a, x) => a + x.length, 0) : 0) + (t.rh ? 32 : 0);
+  const count = t => (t.g ? SUBJ_LIST(t.g).length : 0) + tpls(t).length + (t.vars ? t.vars.reduce((a, v) => a + VARIANTES[v[0]].length - 1, 0) : 0) + (t.team ? TEAM_VARIANTES.reduce((a, x) => a + x.length, 0) : 0) + (t.rh ? 56 : 0);
   const tplHTML = t => { const mod = st.S.tpl && typeof st.S.tpl[t.k] === 'string' && st.S.tpl[t.k] !== t.def;
         return `<div class="tpl">
         <div class="tplh"><label class="lab" for="tpl-${t.k}">${esc(t.label)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
@@ -1220,6 +1241,7 @@ app.addEventListener('input', e => {
   else if (k === 'plink') procOf(t.dataset.l).link = t.value;
   else if (k === 'mpauteur') PSTORE().auteur = t.value;
   else if (k === 'mpresp') PSTORE().resp = t.value;
+  else if (k === 'mrhlink') mrhOf(1).link = t.value;
   else if (k === 'mrhpost') mrhOf(mrhWeek()).post = t.value;
   else if (k === 'mrhposte') mrhOf(mrhWeek()).poste = t.value;
   else if (k === 'mrhtech') mrhOf(mrhWeek()).techno = t.value;
@@ -1269,13 +1291,18 @@ app.addEventListener('click', e => {
   if (act === 'login') { const g = document.getElementById('login'); if (g) g.hidden = false; return; }
   if (act === 'syncnow') { window.__stormPull && window.__stormPull(); return; }
   if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); keepScroll(render); return; }
+  if (b.dataset.mrhcharge) { const v = b.dataset.mrhcharge === '-' ? '' : b.dataset.mrhcharge, R = mrhOf(1);
+    if (R.charge && R.charge !== v) delete R.com[R.charge];
+    R.charge = v; if (v && R.charge !== undefined) { R.sv = 1; R.com[v] = mrhSTxt(1); } save(); keepScroll(render); return; }
+  if (act === 'mrhs') { const R = mrhOf(1); R.sv = +b.dataset.n; R.com[id] = mrhSTxt(R.sv); save(); keepScroll(render); return; }
   if (b.dataset.mrhmedia) { mrhOf(mrhWeek()).media = b.dataset.mrhmedia; save(); keepScroll(render); return; }
-  if (b.dataset.mrhappr) { mrhOf(mrhWeek()).appr = b.dataset.mrhappr; save(); keepScroll(render); return; }
+  if (b.dataset.mrhappr) { const N = mrhWeek(), R = mrhOf(N); if (R.appr !== b.dataset.mrhappr) { R.appr = b.dataset.mrhappr; for (const n of Object.keys(R.com)) if (!(N === 1 && n === R.charge)) delete R.com[n]; } save(); keepScroll(render); return; }
   if (act === 'mrhg' || act === 'mrho') { const N = mrhWeek(); mrhOf(N).com[id] = mrhVarTxt(N, +b.dataset.i, act === 'mrhg' ? 'g' : 'o', +b.dataset.n); save(); keepScroll(render); return; }
+  if (act === 'mrhj' || act === 'mrhf') { const N = mrhWeek(); mrhOf(N).com[id] = getVar((act === 'mrhj' ? 'jun' : 'gif') + b.dataset.i, +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhm') { const R = mrhOf(mrhWeek()), M = R; R.mgrCom = fillStr(getVar('mgr', +b.dataset.n), {techno: {v: (M.techno || '').trim() || '[techno]'}, ville: {v: (M.ville || '').trim() || '[ville]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); save(); keepScroll(render); return; }
   if (act === 'mrhcopy') { const N = mrhWeek(), T = mrhMailT(N); copyRich(T, missing(T) ? 'Mail copié, mais il reste des [cases] à remplir' : 'Mail copié : colle-le dans Mail avec ⌘V'); return; }
   if (act === 'mrhsubj') { copy(mrhSubj(mrhWeek()), 'Objet'); return; }
-  if (act === 'newmrh') { const N = mrhWeek(), prev = JSON.stringify(mrhOf(N)); const o = mrhOf(N); st.D.mrh[N] = {appr:o.appr, resp:o.resp, media:o.media, post:'', poste:'', techno:'', ville:'', com:{}, mgr:'', mgrCom:''}; save(); render(); toast('Post vidé', () => { st.D.mrh[N] = JSON.parse(prev); save(); render(); }); return; }
+  if (act === 'newmrh') { const N = mrhWeek(), prev = JSON.stringify(mrhOf(N)); const o = mrhOf(N); st.D.mrh[N] = {appr:o.appr, resp:o.resp, media:o.media, charge:o.charge, link:'', post:'', poste:'', techno:'', ville:'', com:{}, mgr:'', mgrCom:''}; save(); render(); toast('Post vidé', () => { st.D.mrh[N] = JSON.parse(prev); save(); render(); }); return; }
   if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = getTV(i, n); save(); keepScroll(render); return; }
   if (act === 'mfill') { const M = st.D.msg, i = +b.dataset.i;
     const it0 = M[id].items[i], T = varTokens(id === 'b' ? ['rh1','rh2','rh3'][i] : 'mgr', it0.var || 1, msgVars(M));
