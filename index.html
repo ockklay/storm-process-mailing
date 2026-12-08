@@ -131,7 +131,29 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 .cali{display:grid;grid-template-columns:62px minmax(0,1fr) 36px;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .cali .d{font-weight:800;font-size:14px;line-height:1.2}.cali .d small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .cali .w b{font-size:15px}.cali .w span{display:block;font-size:13px;color:var(--mute)}.cali .w i{font-style:normal;display:block;font-size:14px}
-.cali button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--mute)}.cali button:hover{background:var(--soft);color:var(--ink)}
+.cali button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--mute)}.calpanel{--cal0:#3159c2;--cal1:#7b70b3;--cal2:light-dark(#9fb3ef,#a9bdf7);--cal3:light-dark(#1d2552,#e3dbf7)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:6px 0 8px}
+.calg .h{font-size:11px;font-weight:800;color:var(--mute);text-align:center;text-transform:uppercase;padding:2px 0}
+.calg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;border-radius:8px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 2px;font-size:13px;font-weight:600}
+.calg button.o{opacity:.35}.calg button.wed{background:light-dark(#e3e8fb,#262c5a)}.calg button.td{outline:2px solid var(--blue)}.calg button.sel{background:var(--grad);color:#fff}.calg button.sel .dots i{box-shadow:0 0 0 2px #fff}
+.calg button:hover{outline:2px solid var(--cyan)}
+.calg .dots{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap;justify-content:center}.calg .dots i,.calleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.calnav{display:flex;align-items:center;gap:6px}.calnav b{flex:1;text-align:center;font-size:16px;text-transform:capitalize}.calnav button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:18px}.calnav button:hover{background:var(--soft)}
+.calleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:13px;margin:0 0 14px}.calleg span{display:flex;align-items:center;gap:6px}.calleg em{font-style:normal;color:var(--mute);margin-left:auto}
+.calpanel .calhd{padding:10px 16px}.calpanel .calhd h2{font-size:17px}.calpanel .calhd .btn{min-height:36px;padding:6px 10px}
+.calpanel .calbd{padding:8px 16px 30px}
+.calpanel .seg{padding:4px;gap:4px;margin-bottom:8px;grid-template-columns:repeat(4,minmax(0,1fr))!important}.calpanel .seg button{min-height:34px;font-size:13px;padding:4px 2px}
+.calpanel input[type=date],.calpanel input[type=text]{min-height:38px;padding:6px 10px;font-size:15px}
+.calpanel .lab{margin:6px 0 3px}.calpanel .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.calpanel .calm{margin:12px 0 4px}
+.callist{margin-top:12px}.callist summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px;display:flex;align-items:center}
+.calrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.calg{gap:2px;margin:2px 0 6px}.calg .h{font-size:10px;padding:0}.calg button{min-height:34px;font-size:12px;padding:3px 1px;border-radius:6px}.calg .dots i{width:7px;height:7px}
+.calnav button{width:30px;height:30px}.calnav b{font-size:15px}
+.calleg{margin:0 0 4px;font-size:12px;gap:2px 10px}.calleg i{width:9px;height:9px}
+.cali{padding:7px 0}
+.cali .w b i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.cali button:hover{background:var(--soft);color:var(--ink)}
 
 .ctrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) 44px;gap:8px;margin-bottom:8px}
 .bulk{margin-top:12px}.bulk summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:32px}.bulk textarea{margin:6px 0 8px}
@@ -1028,8 +1050,28 @@ function mrhMailT(N){ const R = mrhOf(N), msgs = [...mrhGroupT(N), ...(R.appr ==
   return N === 1 ? fill('mrh_mail1', {destinataire: {v: mrhSender(1)}, lien: mrhLink(1), messages: msgs})
     : fill('mrh_mail', {destinataire: {v: mrhPub(N)}, media: mrhMedia(R), post: f(R.post, 'texte du post LinkedIn à publier'), messages: msgs}); }
 const mrhVarTxt = (N, i, src, n) => { const R = mrhOf(N); return src === 'g' ? getTV(i, n) : fillStr(getVar(['rh2','rh3','rh2'][i] , n), {poste: {v: (R.poste || '').trim() || '[intitulé du poste]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); };
+const MRH_AK = {equipe:'G', junior:'J', gif:'F', senior:'O'}, MRH_MAX = {G:5, J:3, F:3, O:3, S:6, M:3};
+function mrhPick(p, k, max){ const cur = isoD(wedOf(new Date())), last = {};
+  (st.S.cal || []).forEach(e => { if (e.date === cur) return; const c = p === '__mgr' ? e.mgr : (e.com || {})[p]; if (c && c[0] === k) { const n = +c.slice(1); if (!last[n] || e.date > last[n]) last[n] = e.date; } });
+  let best = 1, bd = null; for (let n = 1; n <= max; n++) { const d = last[n] || ''; if (bd === null || d < bd) { bd = d; best = n; } } return best; }
+function mrhCodeTxt(N, i, c){ const k = c[0], n = +c.slice(1), R = mrhOf(N);
+  if (k === 'G') return getTV(i, n - 1); if (k === 'J') return getVar('jun' + i, n); if (k === 'F') return getVar('gif' + i, n);
+  if (k === 'O') return mrhVarTxt(N, i, 'o', n); if (k === 'S') return mrhSTxt(n);
+  return fillStr(getVar('mgro', n), {poste: {v: (R.poste || '').trim() || '[intitulé du poste]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); }
+function mrhAuto(N){ const R = mrhOf(N), CH = N === 1 || R.appr === 'senior'; R.var ||= {}; R.man ||= {};
+  mrhTo(N).forEach((p, i) => { const k = CH && R.charge === p ? 'S' : MRH_AK[R.appr]; let c = R.var[p];
+    if (!c || c[0] !== k) { c = R.var[p] = k + mrhPick(p, k, MRH_MAX[k]); delete R.man[p]; }
+    if (k === 'S') R.sv = +c.slice(1);
+    if (!R.man[p]) R.com[p] = mrhCodeTxt(N, i, c); });
+  if (R.appr === 'senior') { if (!R.var.__mgr) R.var.__mgr = 'M' + mrhPick('__mgr', 'M', 3); if (!R.man.__mgr) R.mgrCom = mrhCodeTxt(N, 0, R.var.__mgr); } }
+function mrhLog(N){ const R = mrhOf(N), date = isoD(wedOf(new Date())), com = {};
+  mrhTo(N).forEach(p => { if ((R.var || {})[p]) com[p] = R.var[p]; });
+  st.S.cal = (st.S.cal || []).filter(e => e.date !== date);
+  st.S.cal.push({id: Date.now().toString(36), t: Date.now(), date, pub: mrhPub(N), appr: R.appr, offre: R.appr === 'senior' ? (R.poste || '').trim() : '', com, charge: R.charge || '', mgr: R.appr === 'senior' ? (R.var || {}).__mgr || '' : ''});
+  save(); return new Date(date).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'}); }
 function renderMsgRH(){
   if (st.S.mrhLast !== mrhWeek()) { st.S.mrhLast = mrhWeek(); save(); }
+  { const R0 = mrhOf(mrhWeek()), b0 = JSON.stringify(R0); mrhAuto(mrhWeek()); if (JSON.stringify(R0) !== b0) save(); }
   const N = mrhWeek(), R = mrhOf(N), P = mrhTo(N), cw = curWeek(), senior = R.appr === 'senior', S = mrhSender(N), med = mrhMedia(R), CH = N === 1 || senior;
   const d = weekDate(N).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'});
   const pl = P.join(', ').replace(/, ([^,]*)$/, ' et $1');
@@ -1052,19 +1094,19 @@ function renderMsgRH(){
       ${senior ? `<div class="grp"><h3>Offre</h3>
         <label class="lab" for="mrhposte">Offre de … (variantes O et manager)</label>
         <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste || '')}" placeholder="Key Account Manager Défense" autocomplete="off"></div>` : ''}
-      <div class="grp"><h3>Commentaires des RH</h3><p class="hint">Les variantes suivent l’approche : ${({equipe:'G1 à G5 = équipe', junior:'J1 à J3 = offres junior', gif:'F1 à F3 = gif', senior:'O1 à O3 = l’offre (reprend « Offre de … »)'})[R.appr] || ''}${CH ? '. Choisis la RH en charge du recrutement : si elle commente, elle n’a que les commentaires spécifiques S1 à S6' : ''}. Modifie le texte si besoin.</p>
+      <div class="grp"><h3>Commentaires des RH</h3><p class="hint">Les variantes suivent l’approche : ${({equipe:'G1 à G5 = équipe', junior:'J1 à J3 = offres junior', gif:'F1 à F3 = gif', senior:'O1 à O3 = l’offre (reprend « Offre de … »)'})[R.appr] || ''}${CH ? '. Choisis le RH en charge du recrutement : s’il commente, il n’a que les commentaires spécifiques S1 à S6' : ''}. Ils se remplissent tout seuls d’après le calendrier : clique une autre variante ou modifie le texte si besoin.</p>
         ${CH ? `<label class="lab" style="margin-top:8px">RH en charge de ce recrutement</label><div class="seg" role="group" aria-label="RH en charge" style="grid-template-columns:repeat(2,1fr)">${['', ...(N === 1 ? P : ROTA())].map(n => `<button data-mrhcharge="${esc(n || '-')}" aria-pressed="${(R.charge || '') === n}">${esc(n || 'Aucun')}${N > 1 && n === S ? ' (publie)' : ''}</button>`).join('')}</div>${N > 1 && R.charge === S ? `<p class="hint" style="margin-top:6px">${esc(S)} publie et gère ce recrutement : les deux autres gardent les commentaires O.</p>` : ''}` : ''}
         ${P.map((n, i) => `<div class="person mgr" style="margin-top:10px"><b style="font-size:15px">@${esc(n)}</b>${CH && R.charge === n ? ' <span style="font-size:13px;color:var(--blue);font-weight:600">· en charge du recrutement</span>' : ''}
-          ${CH && R.charge === n ? vchips('mrhs', n, i, R.sv || 1, ['S1','S2','S3','S4','S5','S6'], 1)
-            : R.appr === 'equipe' ? vchips('mrhg', n, i, -1, ['G1','G2','G3','G4','G5'], 0)
-            : R.appr === 'junior' ? vchips('mrhj', n, i, -1, ['J1','J2','J3'], 1)
-            : R.appr === 'gif' ? vchips('mrhf', n, i, -1, ['F1','F2','F3'], 1)
-            : vchips('mrho', n, i, -1, ['O1','O2','O3'], 1)}
+          ${CH && R.charge === n ? vchips('mrhs', n, i, +((R.var || {})[n] || 'S1').slice(1), ['S1','S2','S3','S4','S5','S6'], 1)
+            : R.appr === 'equipe' ? vchips('mrhg', n, i, +((R.var || {})[n] || 'G0').slice(1) - 1, ['G1','G2','G3','G4','G5'], 0)
+            : R.appr === 'junior' ? vchips('mrhj', n, i, +((R.var || {})[n] || 'J0').slice(1), ['J1','J2','J3'], 1)
+            : R.appr === 'gif' ? vchips('mrhf', n, i, +((R.var || {})[n] || 'F0').slice(1), ['F1','F2','F3'], 1)
+            : vchips('mrho', n, i, +((R.var || {})[n] || 'O0').slice(1), ['O1','O2','O3'], 1)}
           <textarea data-k="mrhcom" data-id="${esc(n)}" placeholder="Commentaire pour ${esc(n)}" aria-label="Commentaire ${esc(n)}">${esc(R.com[n] || '')}</textarea></div>`).join('')}</div>
       ${senior ? `<div class="grp"><h3>Manager cité</h3>
         <input type="text" list="dl-contacts" autocomplete="off" data-k="mrhmgr" value="${esc(R.mgr || '')}" placeholder="Prénom du manager" aria-label="Prénom du manager">
         <p class="hint" style="margin-top:8px">Les variantes 1 à 3 reprennent l’offre tapée dans « Offre de … ».</p>
-        ${vchips('mrhm', '', 0, -1, ['1','2','3'], 1)}
+        ${vchips('mrhm', '', 0, +((R.var || {}).__mgr || 'M0').slice(1), ['1','2','3'], 1)}
         <textarea data-k="mrhmgrcom" placeholder="Commentaire pour le manager (facultatif)" aria-label="Commentaire manager">${esc(R.mgrCom || '')}</textarea></div>` : ''}
       <div class="grp"><h3>Équipe RH</h3><p class="hint">Les 3 RH qui peuvent publier. Réglé une fois.</p>
         ${[0,1,2].map(i => `<label class="lab" for="rota${i}" style="margin-top:6px">RH ${i + 1}</label><input type="text" id="rota${i}" data-k="rota" data-i="${i}" value="${esc((st.S.rota || [])[i] || '')}" placeholder="${esc(['William','Alaix','Gauthier'][i])}" autocomplete="off">`).join('')}</div>
@@ -1272,9 +1314,9 @@ app.addEventListener('input', e => {
   else if (k === 'mrhauteur') mrhOf(1).auteur = t.value;
   else if (k === 'mrhresp') mrhOf(1).resp = t.value;
   else if (k === 'mrhville') mrhOf(mrhWeek()).ville = t.value;
-  else if (k === 'mrhcom') mrhOf(mrhWeek()).com[id] = t.value;
+  else if (k === 'mrhcom') { const R = mrhOf(mrhWeek()); R.com[id] = t.value; (R.man ||= {})[id] = true; }
   else if (k === 'mrhmgr') { const c = pick(t.value); if (c) t.value = c.first || full(c); mrhOf(mrhWeek()).mgr = t.value; }
-  else if (k === 'mrhmgrcom') mrhOf(mrhWeek()).mgrCom = t.value;
+  else if (k === 'mrhmgrcom') { const R = mrhOf(mrhWeek()); R.mgrCom = t.value; (R.man ||= {}).__mgr = true; }
   else if (k === 'rota') { st.S.rota ||= ['', '', '']; st.S.rota[+t.dataset.i] = t.value; }
   else if (k === 'qname') { const p = procOf(t.dataset.l).people.find(p => p.id === id), c = pick(t.value);
     if (c) { t.value = full(c); p.email = c.email || p.email; const em = t.parentElement.querySelector('[data-k=qmail]'); if (em) em.value = p.email; }
@@ -1316,15 +1358,15 @@ app.addEventListener('click', e => {
   if (act === 'syncnow') { window.__stormPull && window.__stormPull(); return; }
   if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); keepScroll(render); return; }
   if (b.dataset.mrhcharge) { const v = b.dataset.mrhcharge === '-' ? '' : b.dataset.mrhcharge, N = mrhWeek(), R = mrhOf(N);
-    if (R.charge && R.charge !== v) delete R.com[R.charge];
-    R.charge = v; if (v && mrhTo(N).includes(v)) { R.sv = 1; R.com[v] = mrhSTxt(1); } save(); keepScroll(render); return; }
-  if (act === 'mrhs') { const R = mrhOf(mrhWeek()); R.sv = +b.dataset.n; R.com[id] = mrhSTxt(R.sv); save(); keepScroll(render); return; }
+    R.var ||= {}; R.man ||= {}; [R.charge, v].forEach(x => { if (x) { delete R.var[x]; delete R.man[x]; delete R.com[x]; } });
+    R.charge = v; save(); keepScroll(render); return; }
+  if (['mrhs','mrhg','mrho','mrhj','mrhf'].includes(act)) { const R = mrhOf(mrhWeek()); (R.var ||= {})[id] = ({mrhs:'S', mrhg:'G', mrho:'O', mrhj:'J', mrhf:'F'})[act] + (+b.dataset.n + (act === 'mrhg' ? 1 : 0)); delete (R.man ||= {})[id]; save(); keepScroll(render); return; }
   if (b.dataset.mrhmedia) { mrhOf(mrhWeek()).media = b.dataset.mrhmedia; save(); keepScroll(render); return; }
-  if (b.dataset.mrhappr) { const N = mrhWeek(), R = mrhOf(N); if (R.appr !== b.dataset.mrhappr) { R.appr = b.dataset.mrhappr; for (const n of Object.keys(R.com)) if (n !== R.charge) delete R.com[n]; if (N > 1 && R.appr !== 'senior' && R.charge) { delete R.com[R.charge]; } } save(); keepScroll(render); return; }
+  if (b.dataset.mrhappr) { const N = mrhWeek(), R = mrhOf(N); if (R.appr !== b.dataset.mrhappr) { R.appr = b.dataset.mrhappr; R.var = {}; R.man = {}; R.com = {}; if (N > 1 && R.appr !== 'senior' && R.charge) { delete R.com[R.charge]; } } save(); keepScroll(render); return; }
   if (act === 'mrhg' || act === 'mrho') { const N = mrhWeek(); mrhOf(N).com[id] = mrhVarTxt(N, +b.dataset.i, act === 'mrhg' ? 'g' : 'o', +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhj' || act === 'mrhf') { const N = mrhWeek(); mrhOf(N).com[id] = getVar((act === 'mrhj' ? 'jun' : 'gif') + b.dataset.i, +b.dataset.n); save(); keepScroll(render); return; }
-  if (act === 'mrhm') { const R = mrhOf(mrhWeek()), M = R; R.mgrCom = fillStr(getVar('mgro', +b.dataset.n), {poste: {v: (M.poste || '').trim() || '[intitulé du poste]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); save(); keepScroll(render); return; }
-  if (act === 'mrhcopy') { const N = mrhWeek(), T = mrhMailT(N); copyRich(T, missing(T) ? 'Mail copié, mais il reste des [cases] à remplir' : 'Mail copié : colle-le dans Mail avec ⌘V'); return; }
+  if (act === 'mrhm') { const R = mrhOf(mrhWeek()); (R.var ||= {}).__mgr = 'M' + b.dataset.n; delete (R.man ||= {}).__mgr; save(); keepScroll(render); return; }
+  if (act === 'mrhcopy') { const N = mrhWeek(), T = mrhMailT(N); const jd = mrhLog(N); copyRich(T, missing(T) ? 'Mail copié (noté au calendrier), mais il reste des [cases] à remplir' : 'Mail copié et noté au calendrier du ' + jd); return; }
   if (act === 'mrhsubj') { copy(mrhSubj(mrhWeek()), 'Objet'); return; }
   if (act === 'newmrh') { const N = mrhWeek(), prev = JSON.stringify(mrhOf(N)); const o = mrhOf(N); st.D.mrh[N] = {appr:o.appr, resp:o.resp, media:o.media, charge:o.charge, link:'', post:'', poste:'', techno:'', ville:'', com:{}, mgr:'', mgrCom:''}; save(); render(); toast('Post vidé', () => { st.D.mrh[N] = JSON.parse(prev); save(); render(); }); return; }
   if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = getTV(i, n); save(); keepScroll(render); return; }
@@ -1377,37 +1419,80 @@ function setMsgs(open){ $('#msgbtn').setAttribute('aria-expanded', open); $('#ms
 $('#msgbtn').addEventListener('click', () => setMsgs($('#msgsub').hidden));
 const CAL_APPR = [['equipe','Équipe'],['junior','Offres Junior'],['gif','Gif'],['senior','Senior']];
 const CALF = {date:'', pub:'', appr:'', offre:''};
+const CALM = {y:0, m:0};
+const calCol = p => p === 'Stormshield' ? 'var(--cal0)' : ['var(--cal1)','var(--cal2)','var(--cal3)'][ROTA().indexOf(p)] || 'var(--mute)';
 const isoD = t => new Date(t).toISOString().slice(0, 10);
-function calReset(){ const N = mrhWeek(), R = mrhOf(N); Object.assign(CALF, {date: isoD(wedOf(new Date())), pub: mrhPub(N), appr: R.appr || 'equipe', offre: R.appr === 'senior' ? (R.poste || '') : ''}); }
+function calReset(){ const N = mrhWeek(), R = mrhOf(N), t = new Date(); CALM.y = t.getFullYear(); CALM.m = t.getMonth(); Object.assign(CALF, {date: isoD(wedOf(new Date())), pub: mrhPub(N), appr: R.appr || 'equipe', offre: R.appr === 'senior' ? (R.poste || '') : ''}); }
 function renderCal(){
   const L = (st.S.cal || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
   const pubs = ['Stormshield', ...ROTA()], fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
   const last = pubs.map(p => { const e = L.find(x => x.pub === p); return `<div><b>${esc(p)}</b>${e ? fd(e.date, {day:'numeric', month:'short', year:'numeric'}) : 'jamais'}</div>`; }).join('');
+  const pad = n => String(n).padStart(2, '0'), byD = {}; L.forEach(e => (byD[e.date] = byD[e.date] || []).push(e));
+  const f1 = new Date(CALM.y, CALM.m, 1), st0 = (f1.getDay() + 6) % 7, nd = new Date(CALM.y, CALM.m + 1, 0).getDate(), tdy = isoD(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
+  let cells = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="h">${d}</div>`).join('');
+  const tot = Math.ceil((st0 + nd) / 7) * 7;
+  for (let k = 0; k < tot; k++) { const dt = new Date(CALM.y, CALM.m, k - st0 + 1), iso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`, E = byD[iso] || [];
+    cells += `<button type="button" data-calday="${iso}" class="${dt.getMonth() !== CALM.m ? 'o ' : ''}${dt.getDay() === 3 ? 'wed ' : ''}${iso === tdy ? 'td ' : ''}${iso === CALF.date ? 'sel' : ''}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'})}${E.length ? ' : ' + E.map(e => e.pub).join(', ') : ''}" title="${esc(E.map(e => e.pub + (e.offre ? ' · ' + e.offre : '')).join('\n'))}">${dt.getDate()}<span class="dots">${E.map(e => `<i style="background:${calCol(e.pub)}"></i>`).join('')}</span></button>`; }
+  const leg = pubs.map(p => { const n = L.filter(e => e.pub === p).length, e = L.find(x => x.pub === p); return `<span title="${e ? 'Dernier post : ' + fd(e.date, {day:'numeric', month:'long', year:'numeric'}) : 'Aucun post'}"><i style="background:${calCol(p)}"></i>${esc(p)}<em>${n} · ${e ? fd(e.date, {day:'numeric', month:'short'}) : '—'}</em></span>`; }).join('');
+  const calHTML = `<div class="calnav"><button type="button" data-calmv="-1" aria-label="Mois précédent">‹</button><b>${f1.toLocaleDateString('fr-FR', {month:'long', year:'numeric'})}</b><button type="button" data-calmv="1" aria-label="Mois suivant">›</button></div><div class="calg">${cells}</div><div class="calleg">${leg}</div>`;
   let mo = '', rows = '';
   L.forEach(e => { const m = fd(e.date, {month:'long', year:'numeric'}); if (m !== mo) { mo = m; rows += `<div class="calm">${esc(m)}</div>`; }
-    rows += `<div class="cali"><div class="d">${fd(e.date, {day:'numeric'})} ${fd(e.date, {month:'short'})}<small>${fd(e.date, {weekday:'short'})}</small></div><div class="w"><b>${esc(e.pub)}</b><span>Approche ${esc((CAL_APPR.find(a => a[0] === e.appr) || ['', e.appr])[1])}</span>${e.offre ? `<i>${esc(e.offre)}</i>` : ''}</div><button data-caldel="${esc(e.id)}" aria-label="Supprimer le post du ${fd(e.date, {day:'numeric', month:'long'})}" title="Supprimer">✕</button></div>`; });
-  $('#calpanel').innerHTML = `<div class="calhd"><h2 id="calttl">Calendrier des posts RH</h2><button class="btn" data-calclose aria-label="Fermer">✕</button></div>
+    rows += `<div class="cali"><div class="d">${fd(e.date, {day:'numeric'})} ${fd(e.date, {month:'short'})}<small>${fd(e.date, {weekday:'short'})}</small></div><div class="w"><b><i style="background:${calCol(e.pub)}"></i>${esc(e.pub)}</b><span>Approche ${esc((CAL_APPR.find(a => a[0] === e.appr) || ['', e.appr])[1])}</span>${e.offre ? `<i>${esc(e.offre)}</i>` : ''}${e.com && Object.keys(e.com).length ? `<span>${Object.entries(e.com).map(([p, c]) => esc(p) + ' ' + c).join(' · ')}${e.mgr ? ' · manager ' + e.mgr : ''}</span>` : ''}</div><button data-caldel="${esc(e.id)}" aria-label="Supprimer le post du ${fd(e.date, {day:'numeric', month:'long'})}" title="Supprimer">✕</button></div>`; });
+  $('#calpanel').innerHTML = `<div class="calhd"><h2 id="calttl">Calendrier des posts RH</h2><button class="btn" data-calpdf title="Télécharger l’historique (calendrier + liste) en PDF">PDF</button><button class="btn" data-calclose aria-label="Fermer">✕</button></div>
   <div class="calbd">
-    <p class="hint">Note qui a publié, quand, et quelle offre.</p>
-    <label class="lab" for="caldate">Date du post</label><input type="date" id="caldate" value="${esc(CALF.date)}">
-    <label class="lab" style="margin-top:10px">Qui a publié</label>
+    ${calHTML}
+    <div class="calm">Ajouter un post</div>
+    
+    <label class="lab">Qui a publié</label>
     <div class="seg" role="group" aria-label="Qui a publié" style="grid-template-columns:repeat(2,1fr)">${pubs.map(p => `<button type="button" data-calpub="${esc(p)}" aria-pressed="${CALF.pub === p}">${esc(p)}</button>`).join('')}</div>
     <label class="lab">Approche</label>
     <div class="seg" role="group" aria-label="Approche" style="grid-template-columns:repeat(2,1fr)">${CAL_APPR.map(([k, n]) => `<button type="button" data-calappr="${k}" aria-pressed="${CALF.appr === k}">${n}</button>`).join('')}</div>
-    <label class="lab" for="caloffre">Offre(s)</label><input type="text" id="caloffre" value="${esc(CALF.offre)}" placeholder="Key Account Manager Défense, Stagiaire dev…" autocomplete="off">
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn main" data-caladd style="flex:1">Ajouter au calendrier</button><button class="btn" data-calcur title="Reprendre qui publie, l’approche et l’offre de Message RH">Post en cours</button></div>
-    <div class="calm" style="margin-top:24px">Dernière publication</div><div class="callast">${last}</div>
-    ${rows || '<p class="hint" style="margin-top:16px">Aucun post noté pour l’instant.</p>'}
+    <div class="calrow"><div><label class="lab" for="caldate">Date</label><input type="date" id="caldate" value="${esc(CALF.date)}"></div><div><label class="lab" for="caloffre">Offre(s)</label><input type="text" id="caloffre" value="${esc(CALF.offre)}" placeholder="Key Account Manager…" autocomplete="off"></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn main" data-caladd style="flex:1">Ajouter au calendrier</button><button class="btn" data-calcur title="Reprendre qui publie, l’approche et l’offre de Message RH">Post en cours</button></div>
+    
+    <details class="callist"${CALF.open ? ' open' : ''}><summary>Liste des posts (${L.length})</summary>${rows || '<p class="hint" style="margin-top:8px">Aucun post noté pour l’instant.</p>'}</details>
   </div>`;
+}
+function calPDF(){
+  const L = (st.S.cal || []).slice().sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
+  if (!L.length) { toast('Aucun post à exporter'); return; }
+  const pubs = ['Stormshield', ...ROTA()], HEX = {Stormshield:'#3159c2'}; ROTA().forEach((p, i) => HEX[p] = ['#7b70b3','#9fb3ef','#1d2552'][i]);
+  const col = p => HEX[p] || '#888', pad = n => String(n).padStart(2, '0'), fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
+  const apN = k => (CAL_APPR.find(a => a[0] === k) || ['', k])[1];
+  const months = [...new Set(L.map(e => e.date.slice(0, 7)))];
+  const leg = pubs.map(p => { const n = L.filter(e => e.pub === p).length; return `<span><i style="background:${col(p)}"></i>${esc(p)} : <b>${n}</b> post${n > 1 ? 's' : ''}</span>`; }).join('');
+  const body = months.map(ym => { const [y, m] = ym.split('-').map(Number), f1 = new Date(y, m - 1, 1), s0 = (f1.getDay() + 6) % 7, nd = new Date(y, m, 0).getDate(), E = L.filter(e => e.date.startsWith(ym));
+    let g = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="h">${d}</div>`).join('');
+    for (let k = 0; k < Math.ceil((s0 + nd) / 7) * 7; k++) { const d = k - s0 + 1; if (d < 1 || d > nd) { g += '<div class="e"></div>'; continue; }
+      const iso = `${ym}-${pad(d)}`, X = E.filter(e => e.date === iso); g += `<div class="c${new Date(y, m - 1, d).getDay() === 3 ? ' w' : ''}">${d}<span>${X.map(e => `<i style="background:${col(e.pub)}"></i>`).join('')}</span></div>`; }
+    return `<section><h2>${fd(ym + '-01', {month:'long', year:'numeric'})}</h2><div class="mo"><div class="g">${g}</div><table><tr><th>Date</th><th>Qui a publié</th><th>Approche</th><th>Offre(s)</th><th>Commentaires</th></tr>${E.map(e => `<tr><td>${fd(e.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><i style="background:${col(e.pub)}"></i>${esc(e.pub)}</td><td>${esc(apN(e.appr))}</td><td>${esc(e.offre || '')}</td><td>${e.com ? Object.entries(e.com).map(([p, c]) => esc(p) + ' ' + c).join(', ') + (e.mgr ? ', manager ' + e.mgr : '') : ''}</td></tr>`).join('')}</table></div></section>`; }).join('');
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Historique des posts RH</title><style>
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:13px/1.45 Roboto,system-ui,sans-serif;color:#111735;margin:24px}
+  h1{font-size:22px;margin:0 0 2px;color:#1d2552}.sub{color:#5e6286;margin:0 0 12px}h2{font-size:15px;text-transform:capitalize;color:#7b70b3;margin:0 0 8px}
+  i{width:9px;height:9px;border-radius:50%;display:inline-block}.leg{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px}.leg span{display:flex;align-items:center;gap:6px}
+  section{break-inside:avoid;margin:0 0 20px;padding-top:12px;border-top:1px solid #e3e2f1}.mo{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.g .h{font-size:9px;font-weight:700;color:#5e6286;text-align:center;text-transform:uppercase}
+  .g .c{background:#efedfb;border-radius:4px;min-height:28px;text-align:center;font-size:11px;padding-top:2px}.g .c.w{background:#e3e8fb}.g .c span{display:flex;gap:2px;justify-content:center;margin-top:2px}.g .c i{width:7px;height:7px}
+  table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#5e6286;border-bottom:1px solid #e3e2f1;padding:4px 6px}td{padding:5px 6px;border-bottom:1px solid #f0eff7;vertical-align:top}td i{margin-right:6px}
+  @page{margin:14mm}</style></head><body><h1>Historique des posts RH</h1><p class="sub">${L.length} posts, du ${fd(L[0].date, {day:'numeric', month:'long', year:'numeric'})} au ${fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'})} · exporté le ${new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'})}</p><div class="leg">${leg}</div>${body}</body></html>`;
+  let fr = document.getElementById('calprint'); if (fr) fr.remove();
+  fr = document.createElement('iframe'); fr.id = 'calprint'; fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+  const dch = fr.contentWindow.document; dch.open(); dch.write(html); dch.close();
+  setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { toast('Impression impossible ici'); } }, 300);
 }
 function calOpen(on){ if (on) { calReset(); renderCal(); } $('#calpanel').hidden = !on; $('#calback').hidden = !on; $('#calbtn').setAttribute('aria-expanded', on); if (on) setTimeout(() => $('#caldate').focus(), 30); else $('#calbtn').focus(); }
 $('#calbtn').addEventListener('click', () => calOpen($('#calpanel').hidden));
 $('#calback').addEventListener('click', () => calOpen(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#calpanel').hidden) calOpen(false); });
-$('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') CALF.date = e.target.value; if (e.target.id === 'caloffre') CALF.offre = e.target.value; });
+$('#calpanel').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('callist')) CALF.open = e.target.open; }, true);
+$('#calpanel').addEventListener('change', e => { if (e.target.id === 'caldate') { const P = $('#calpanel .calbd'), y = P.scrollTop; renderCal(); $('#calpanel .calbd').scrollTop = y; } });
+$('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') { CALF.date = e.target.value; const d = new Date(e.target.value + 'T12:00:00'); if (!isNaN(d)) { CALM.y = d.getFullYear(); CALM.m = d.getMonth(); } } if (e.target.id === 'caloffre') CALF.offre = e.target.value; });
 $('#calpanel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0;
   if (b.hasAttribute('data-calclose')) return calOpen(false);
-  if (b.dataset.calpub) CALF.pub = b.dataset.calpub;
+  if (b.hasAttribute('data-calpdf')) return calPDF();
+  if (b.dataset.calmv) { CALM.m += +b.dataset.calmv; if (CALM.m < 0) { CALM.m = 11; CALM.y--; } if (CALM.m > 11) { CALM.m = 0; CALM.y++; } }
+  else if (b.dataset.calday) CALF.date = b.dataset.calday;
+  else if (b.dataset.calpub) CALF.pub = b.dataset.calpub;
   else if (b.dataset.calappr) CALF.appr = b.dataset.calappr;
   else if (b.hasAttribute('data-calcur')) calReset();
   else if (b.hasAttribute('data-caladd')) { if (!CALF.date || !CALF.pub) { toast('Choisis une date et qui a publié'); return; }
