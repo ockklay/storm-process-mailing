@@ -443,78 +443,47 @@ As for the commentary, here is one we have already written, in case you need it.
 I am available if you need help with your comment or if you have any questions about this.
 
 Best regards,`},
-  {k:'mrh_equipe', g:'Message RH', label:'Approche Équipe · message aux RH', note:'{auteur} est la personne qui publie cette semaine. La ligne avec {responsable} n’apparaît qu’en semaine 1 (Stormshield).', vars:['prenoms','lien','commentaires','auteur','responsable'], def:`Bonjour {prenoms},
+  {k:'mrh_mail', g:'Message RH', label:'Mail à la personne qui publie (semaines 2, 3, 4)', note:'{destinataire} = la personne qui publie. {media} = pdf ou gif. {post} = le texte du post. {messages} = les messages LinkedIn ci-dessous. Les lignes entre ** ** sont en gras.', vars:['destinataire','media','post','messages'], def:`Hello {destinataire},
 
-J'espère que vous allez bien ?
-Je viens de publier un post concernant le recrutement sur LinkedIn : {lien}
+J’espère que tu vas bien ?
+Je te joins ici le post à publier sur Linkedin en mode collaboratif et les messages du jour à envoyer via messagerie Linkedin.
 
-À vous de jouer maintenant, en plus du like et l’enregistrement du post, voici plusieurs commentaires prêts pour mettre en avant le site https://careers.stormshield.eu :
+**Voici le post à publier et le {media} associé :**
 
+{post}
+
+---------------------------------
+**Voici les messages LinkedIn :**
+
+{messages}`},
+  {k:'mrh_mail1', g:'Message RH', label:'Mail au responsable (semaine 1 · Stormshield)', note:'Pas de post à joindre : c’est toi qui publies. {destinataire} = ton responsable, qui envoie les messages.', vars:['destinataire','messages'], def:`Hello {destinataire},
+
+J’espère que tu vas bien ?
+Le post LinkedIn du mercredi est publié sur la page Stormshield. Je te joins ici les messages du jour à envoyer via messagerie Linkedin.
+
+---------------------------------
+**Voici les messages LinkedIn :**
+
+{messages}`},
+  {k:'mrh_groupe', g:'Message RH', label:'Message LinkedIn aux RH', note:'{nombre} = deux ou trois. {auteur} = la personne qui envoie les messages.', vars:['nombre','commentaires','auteur'], def:`Bonjour,
+
+Le post LinkedIn du mercredi est en ligne ! Voici des propositions de commentaire pour vous {nombre}.
 {commentaires}
 
-Nous sommes à votre disposition avec {responsable} si besoin.
-
 Un grand merci !
-Bien cordialement,
 {auteur}`},
-  {k:'mrh_junior', g:'Message RH', label:'Approche Offres Junior · message aux RH', note:'{auteur} est la personne qui publie cette semaine. La ligne avec {responsable} n’apparaît qu’en semaine 1 (Stormshield).', vars:['prenoms','lien','commentaires','auteur','responsable'], def:`Bonjour {prenoms},
+  {k:'mrh_mgr', g:'Message RH', label:'Message LinkedIn au manager cité (approche Senior)', note:'La ligne avec {commentaire} disparaît s’il n’y a pas de commentaire.', vars:['prenom','commentaire','auteur'], def:`Bonjour {prenom},
 
-J'espère que vous allez bien ?
-Je viens de publier un post concernant le recrutement sur LinkedIn : {lien}
-
-À vous de jouer maintenant, en plus du like et l’enregistrement du post, voici plusieurs commentaires prêts pour mettre en avant le site https://careers.stormshield.eu :
-
-{commentaires}
-
-Nous sommes à votre disposition avec {responsable} si besoin.
-
-Un grand merci !
-Bien cordialement,
-{auteur}`},
-  {k:'mrh_gif', g:'Message RH', label:'Approche Gif · message aux RH', note:'{auteur} est la personne qui publie cette semaine. La ligne avec {responsable} n’apparaît qu’en semaine 1 (Stormshield).', vars:['prenoms','lien','commentaires','auteur','responsable'], def:`Bonjour {prenoms},
-
-J'espère que vous allez bien ?
-Je viens de publier un post concernant le recrutement sur LinkedIn : {lien}
-
-À vous de jouer maintenant, en plus du like et l’enregistrement du post, voici plusieurs commentaires prêts pour mettre en avant le site https://careers.stormshield.eu :
-
-{commentaires}
-
-Nous sommes à votre disposition avec {responsable} si besoin.
-
-Un grand merci !
-Bien cordialement,
-{auteur}`},
-  {k:'mrh_senior', g:'Message RH', label:'Approche Senior · message aux RH', note:'{auteur} est la personne qui publie cette semaine. La ligne avec {responsable} n’apparaît qu’en semaine 1 (Stormshield).', vars:['prenoms','lien','commentaires','auteur','responsable'], def:`Bonjour {prenoms},
-
-J'espère que vous allez bien ?
-Je viens de publier un post concernant le recrutement sur LinkedIn : {lien}
-
-À vous de jouer maintenant, en plus du like et l’enregistrement du post, voici plusieurs commentaires prêts pour mettre en avant le site https://careers.stormshield.eu :
-
-{commentaires}
-
-Nous sommes à votre disposition avec {responsable} si besoin.
-
-Un grand merci !
-Bien cordialement,
-{auteur}`},
-  {k:'mrh_manager', g:'Message RH', label:'Approche Senior · message au manager cité', note:'La ligne avec {commentaire} disparaît s’il n’y a pas de commentaire.', vars:['prenom','lien','commentaire','auteur','responsable'], def:`Bonjour {prenom},
-
-Je viens de publier un post LinkedIn à propos d’un recrutement dans votre équipe, dans lequel vous êtes mentionné : {lien}
-
-C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si vous les réalisez dans l’heure qui suit la publication, comme :
+Je viens de publier un post LinkedIn à propos d’un recrutement dans ton équipe, dans lequel tu es mentionné.
+C'est à toi de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si tu les réalises dans l’heure qui suit la publication, comme :
 - commenter,
 - liker,
 - enregistrer.
 
 Voici un commentaire déjà rédigé si besoin : {commentaire}
 
-Nous sommes à disposition avec {responsable} si vous avez besoin d'aide pour votre commentaire.
-
-Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.
-
-Bien à vous,
+Je t’invite également à le partager aux membres de ton équipe !
+Un grand merci
 {auteur}`},
   {k:'msg_manager', g:'Messages', label:'Message 1 · manager (Salut …)', note:'{intro_commentaires} devient « Voici un commentaire déjà rédigé si besoin : » ou « Voici des commentaires déjà rédigés si besoin : » selon le nombre. Les deux lignes disparaissent s’il n’y a aucun commentaire.', vars:['prenom','lien','intro_commentaires','commentaires','responsable'], def:`Salut {prenom},
 
@@ -561,8 +530,12 @@ function fill(k, vars, optional = []){
     if (m && key in vars) { const v = vars[key]; Array.isArray(v) ? out.push(...v) : out.push(v); }
     else if (part) out.push(part);
   }
-  return out;
+  return src.includes('**') ? boldify(out) : out;
 }
+function boldify(T){ let on = false; const out = [];
+  for (const t of T) { if (typeof t !== 'string') { out.push(on ? {...t, b:true} : t); continue; }
+    t.split('**').forEach((x, i) => { if (i) on = !on; if (x) out.push(on ? {s:x, b:true} : x); }); }
+  return out; }
 
 const men = (v, label) => (v && v.trim()) ? {v:'@' + v.trim(), m:true} : {p:'@' + label, m:true};
 const f = (v, label) => (v && v.trim()) ? {v: v.trim()} : {p: label};
@@ -671,8 +644,8 @@ function setSync(on){
 /* ====== OUTILS ====== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toText = T => T.map(t => typeof t === 'string' ? t : (t.v ?? `[${t.p}]`)).join('');
-const toHTML = T => T.map(t => typeof t === 'string' ? esc(t) : t.v != null ? `<mark${t.m ? ' class="men"' : ''}>${esc(t.v)}</mark>` : `<span class="ph">[${esc(t.p)}]</span>`).join('');
+const toText = T => T.map(t => typeof t === 'string' ? t : (t.s ?? t.v ?? `[${t.p}]`)).join('');
+const toHTML = T => T.map(t => { if (typeof t === 'string') return esc(t); const h = t.s != null ? esc(t.s) : t.v != null ? `<mark${t.m ? ' class="men"' : ''}>${esc(t.v)}</mark>` : `<span class="ph">[${esc(t.p)}]</span>`; return t.b ? '<b>' + h + '</b>' : h; }).join('');
 const missing = T => T.filter(t => typeof t !== 'string' && t.p).length;
 const emails = s => (s||'').split(/[,;\s]+/).filter(Boolean);
 const encList = s => emails(s).map(e => encodeURIComponent(e).replace(/%40/g,'@')).join(',');
@@ -688,7 +661,7 @@ function toast(msg, onUndo){
 }
 const link = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}">${u}</a>`);
 const toRich = T => '<div style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-size:13px;font-weight:normal;color:#000">' +
-  T.map(t => typeof t === 'string' ? link(t) : t.v != null ? (t.m ? `<span style="background-color:#e3dbf7">${esc(t.v)}</span>` : link(t.v)) : esc(`[${t.p}]`)).join('').replace(/\n/g, '<br>') + '</div>';
+  T.map(t => { if (typeof t === 'string') return link(t); const h = t.s != null ? link(t.s) : t.v != null ? (t.m ? `<span style="background-color:#e3dbf7">${esc(t.v)}</span>` : link(t.v)) : esc(`[${t.p}]`); return t.b ? '<b>' + h + '</b>' : h; }).join('').replace(/\n/g, '<br>') + '</div>';
 async function copyRich(T, msgOk){
   const html = toRich(T), text = toText(T);
   try {
@@ -969,7 +942,9 @@ function renderMsg(){
 }
 const SUBJ_LIST = g => g === 'Veille Matin' ? VEILLE.map(m => [m.id, 'Objet · ' + m.code + ' ' + m.name, m.subject])
   : g === 'RH Mercredi' ? [['rh', 'Objet · mail à l’équipe', RH_SUBJECT], ['rhc', 'Objet · mail au manager mentionné (Senior)', RH_SUBJECT]]
-  : g === 'Mail process' ? PROC.map(pl => ['proc_' + pl.id, 'Objet · ' + pl.code + ' ' + pl.name, PROC_SUBJECT(pl.code)]) : [];
+  : g === 'Mail process' ? PROC.map(pl => ['proc_' + pl.id, 'Objet · ' + pl.code + ' ' + pl.name, PROC_SUBJECT(pl.code)])
+  : g === 'Message RH' ? [['mrh', 'Objet · semaines 2, 3, 4 ({semaine} = prénom en majuscules)', MRH_SUBJ], ['mrh1', 'Objet · semaine 1 (Stormshield)', MRH_SUBJ1]] : [];
+const MRH_SUBJ = 'Post LinkedIn RH collaboratif Stormshield - à publier (SEMAINE {semaine})', MRH_SUBJ1 = 'Post LinkedIn RH collaboratif Stormshield - messages à envoyer (SEMAINE STORMSHIELD)';
 const subjBlock = g => SUBJ_LIST(g).map(([k, lab, def]) => { const mod = typeof st.S.subj[k] === 'string' && st.S.subj[k] !== def;
   return `<div class="tpl"><div class="tplh"><label class="lab" for="subj-${k}">${esc(lab)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
     <button class="btn ghost sm" data-act="subjreset" data-id="${k}" ${mod ? '' : 'disabled'}>Objet d’origine</button></div>
@@ -982,10 +957,8 @@ const TXT_TABS = [
   {id:'veille', kind:'mail', label:'Veille Matin', g:'Veille Matin'},
   {id:'rh', kind:'mail', label:'RH Mercredi', g:'RH Mercredi'},
   {id:'process', kind:'mail', label:'Mail process', g:'Mail process'},
-  {id:'msgmanager', kind:'msg', label:'Recrutement teams', tpl:['msg_manager','msg_team'], vars:[['mgr','Message 1 · commentaire du manager',['techno','ville']],['rh1','Message 2 · commentaire RH-1',['techno','ville']],['rh2','Message 2 · commentaire RH-2',['poste']],['rh3','Message 2 · commentaire RH-3',['poste']]]},
-  {id:'msgteam', kind:'msg', label:'Recrutement team RH', tpl:['msg_team'], team:true},
   {id:'msgprocess', kind:'msg', label:'Message process', g:'Message process'},
-  {id:'msgrh', kind:'msg', label:'Message RH', g:'Message RH'}];
+  {id:'msgrh', kind:'msg', label:'Messages RH & recrutement', g:'Message RH', rh:true}];
 const varBlock = (vid, lab, def, cur, vars) => { const mod = cur !== def;
   return `<div class="tpl"><div class="tplh"><label class="lab" for="tpl-${vid}">${esc(lab)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
     <button class="btn ghost sm" data-act="varreset" data-id="${vid}" ${mod ? '' : 'disabled'}>Texte d’origine</button></div>
@@ -998,70 +971,84 @@ const wedOf = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), 
 const curWeek = () => { const n = Math.round((wedOf(new Date()) - MRH_REF) / (7 * 864e5)); return ((n % 4) + 4) % 4 + 1; };
 const weekDate = N => new Date(wedOf(new Date()) + ((N - curWeek() + 4) % 4) * 7 * 864e5);
 const ROTA = () => { const r = st.S.rota || []; return [0, 1, 2].map(i => (r[i] || '').trim() || ['William', 'Alaix', 'Gauthier'][i]); };
-const mrhOf = N => { st.D.mrh ||= {}; return (st.D.mrh[N] ||= {appr:'senior', link:'', poste:'', com:{}, mgr:'', mgrCom:''}); };
+const mrhOf = N => { st.D.mrh ||= {}; const R = (st.D.mrh[N] ||= {appr:'senior', poste:'', com:{}, mgr:'', mgrCom:''}); R.com ||= {}; return R; };
 const mrhWeek = () => { const m = view().match(/^msgrh([1-4])$/); return m ? +m[1] : curWeek(); };
-const mrhPub = N => N === 1 ? (((st.D.mrh || {})[1] || {}).auteur || '').trim() || (st.S.me || '').trim() || 'Stormshield' : ROTA()[N - 2];
-const mrhResp = N => N === 1 ? {v: (mrhOf(1).resp || '').trim() || boss()} : '';
+const mrhPub = N => N === 1 ? 'Stormshield' : ROTA()[N - 2];
+const mrhSender = N => N === 1 ? (mrhOf(1).resp || '').trim() || boss() : ROTA()[N - 2];
 const mrhTo = N => ROTA().filter((_, i) => N === 1 || i !== N - 2);
+const mrhMedia = R => R.media || (R.appr === 'gif' ? 'gif' : 'pdf');
+const mrhSubj = N => N === 1 ? (st.S.subj.mrh1 ?? MRH_SUBJ1) : (st.S.subj.mrh ?? MRH_SUBJ).replace(/\{semaine\}/gi, mrhPub(N).toUpperCase());
 const MRH_APPR = [['equipe','Équipe'],['junior','Offres Junior'],['gif','Gif'],['senior','Senior']];
-function mrhGroupT(N){ const R = mrhOf(N), P = mrhTo(N), a = (MRH_APPR.find(x => x[0] === R.appr) || MRH_APPR[3])[0];
-  const W = P.filter(n => (R.com[n] || '').trim());
-  const lines = (W.length ? W : P.slice(0, 1)).flatMap((n, i) => [...(i ? ['\n\n'] : []), men(n, 'prénom'), ' : ', f(R.com[n], 'commentaire')]);
-  return fill('mrh_' + a, {prenoms: joinNames(P.map(n => ({v: n}))), lien: f(R.link, 'lien LinkedIn'), commentaires: lines, auteur: {v: mrhPub(N)}, responsable: mrhResp(N)}, ['responsable']); }
+function mrhGroupT(N){ const R = mrhOf(N), P = mrhTo(N);
+  const lines = P.flatMap((n, i) => [...(i ? ['\n\n'] : []), men(n, 'prénom'), ' : ', f(R.com[n], 'commentaire pour ' + n)]);
+  return fill('mrh_groupe', {nombre: P.length === 3 ? 'trois' : 'deux', commentaires: lines, auteur: {v: mrhSender(N)}}); }
 function mrhMgrT(N){ const R = mrhOf(N);
-  return fill('mrh_manager', {prenom: f(R.mgr, 'prénom du manager'), lien: f(R.link, 'lien LinkedIn'), commentaire: (R.mgrCom || '').trim() ? {v: R.mgrCom.trim()} : '', auteur: {v: mrhPub(N)}, responsable: mrhResp(N)}, ['commentaire','responsable']); }
+  return fill('mrh_mgr', {prenom: f(R.mgr, 'prénom du manager'), commentaire: (R.mgrCom || '').trim() ? {v: R.mgrCom.trim()} : '', auteur: {v: mrhSender(N)}}, ['commentaire']); }
+function mrhMailT(N){ const R = mrhOf(N), msgs = [...mrhGroupT(N), ...(R.appr === 'senior' ? ['\n------\n', ...mrhMgrT(N)] : [])];
+  return N === 1 ? fill('mrh_mail1', {destinataire: {v: mrhSender(1)}, messages: msgs})
+    : fill('mrh_mail', {destinataire: {v: mrhPub(N)}, media: mrhMedia(R), post: f(R.post, 'texte du post LinkedIn à publier'), messages: msgs}); }
 const mrhVarTxt = (N, i, src, n) => { const R = mrhOf(N); return src === 'g' ? getTV(i, n) : fillStr(getVar(['rh2','rh3','rh2'][i] , n), {poste: {v: (R.poste || '').trim() || '[intitulé du poste]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); };
 function renderMsgRH(){
-  const N = mrhWeek(), R = mrhOf(N), P = mrhTo(N), cw = curWeek(), senior = R.appr === 'senior';
+  const N = mrhWeek(), R = mrhOf(N), P = mrhTo(N), cw = curWeek(), senior = R.appr === 'senior', S = mrhSender(N), med = mrhMedia(R);
   const d = weekDate(N).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'});
+  const pl = P.join(', ').replace(/, ([^,]*)$/, ' et $1');
   return `<div class="strip"><h2>Message RH · Semaine ${N}</h2><button class="btn" data-act="newmrh">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
-      <div class="grp"><h3>Semaine</h3>
+      <div class="grp"><h3>1. Semaine</h3>
         <div class="seg" role="group" aria-label="Semaine" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(k => `<a class="segl" href="#msgrh${k}" aria-pressed="${k === N}"><b>S${k}</b><small>${esc(mrhPub(k))}${k === cw ? ' · cette sem.' : ''}</small></a>`).join('')}</div>
-        <p class="hint" style="margin-top:10px">${N === cw ? 'Post de la semaine en cours' : 'Prochain post'} : <b>${esc(d)}</b>. Publié par <b>${esc(mrhPub(N))}</b>${N === 1 ? ' (Stormshield)' : ''}, message envoyé à ${esc(P.join(', ').replace(/, ([^,]*)$/, ' et $1'))}.</p></div>
-      ${N === 1 ? `<div class="grp"><h3>Signature (Stormshield)</h3><p class="hint">Vide = ton prénom (Compte) et ton responsable (Responsable).</p>
-        <div class="two-col"><div><label class="lab" for="mrhauteur">Auteur</label><input type="text" id="mrhauteur" data-k="mrhauteur" value="${esc(R.auteur || '')}" placeholder="${esc((st.S.me || '').trim() || 'Ton prénom')}" autocomplete="off"></div>
-        <div><label class="lab" for="mrhresp">Responsable</label><input type="text" id="mrhresp" data-k="mrhresp" value="${esc(R.resp || '')}" placeholder="${esc(boss())}" autocomplete="off"></div></div></div>` : ''}
-      <div class="grp"><h3>Approche</h3>
+        <p class="hint" style="margin-top:10px">${N === cw ? 'Post de la semaine en cours' : 'Prochain post'} : <b>${esc(d)}</b>. ${N === 1 ? `Tu publies sur la page Stormshield, <b>${esc(S)}</b> envoie les messages à ${esc(pl)}.` : `<b>${esc(S)}</b> publie le post et envoie les messages à ${esc(pl)}.`}</p>
+        ${N === 1 ? `<label class="lab" for="mrhresp" style="margin-top:8px">Responsable qui envoie les messages</label><input type="text" id="mrhresp" data-k="mrhresp" value="${esc(R.resp || '')}" placeholder="${esc(boss())}" autocomplete="off">` : ''}</div>
+      <div class="grp"><h3>2. Approche</h3>
         <div class="seg" role="group" aria-label="Approche">${MRH_APPR.map(([id, n]) => `<button data-mrhappr="${id}" aria-pressed="${id === R.appr}">${n}</button>`).join('')}</div>
-        <p class="hint" style="margin-top:8px">${senior ? 'Senior : un message aux RH et un message au manager cité.' : 'Un message aux RH.'}</p></div>
-      <div class="grp"><h3>Post</h3>
-        <label class="lab" for="mrhlink">Lien du post LinkedIn</label>
-        <input type="url" id="mrhlink" inputmode="url" data-k="mrhlink" value="${esc(R.link)}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">
-        <div class="two-col" style="margin-top:8px"><div><label class="lab" for="mrhtech">Techno</label><input type="text" id="mrhtech" data-k="mrhtech" value="${esc(R.techno ?? '')}" placeholder="C/C++" autocomplete="off"></div>
-        <div><label class="lab" for="mrhville">Ville</label><input type="text" id="mrhville" data-k="mrhville" value="${esc(R.ville ?? '')}" placeholder="Lyon" autocomplete="off"></div></div>
-        <label class="lab" for="mrhposte" style="margin-top:8px">Offre de … (variantes « offre »)</label>
-        <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste)}" placeholder="développeur C/C++" autocomplete="off"></div>
-      <div class="grp"><h3>Commentaires des RH</h3><p class="hint">Choisis une variante générale (G) ou une variante offre (O), puis modifie le texte si besoin.</p>
+        <p class="hint" style="margin-top:8px">${senior ? 'Senior : message aux RH + message au manager cité.' : 'Un message aux RH.'}</p></div>
+      ${N === 1 ? '' : `<div class="grp"><h3>3. Post à publier par ${esc(S)}</h3>
+        <label class="lab" for="mrhpost">Texte du post LinkedIn</label>
+        <textarea id="mrhpost" data-k="mrhpost" rows="9" style="min-height:190px" placeholder="Et vous si deveniez … chez @Stormshield ?" aria-label="Texte du post LinkedIn">${esc(R.post || '')}</textarea>
+        <label class="lab" style="margin-top:8px">Fichier associé</label>
+        <div class="seg" role="group" aria-label="Fichier associé" style="grid-template-columns:repeat(2,1fr)">${[['pdf','PDF'],['gif','GIF']].map(([id, n]) => `<button data-mrhmedia="${id}" aria-pressed="${id === med}">${n}</button>`).join('')}</div>
+        <p class="hint" style="margin-top:6px">Pense à joindre le ${med.toUpperCase()} au mail, sous le texte du post.</p></div>`}
+      <div class="grp"><h3>${N === 1 ? 3 : 4}. Offre</h3>
+        <div class="two-col"><div><label class="lab" for="mrhtech">Techno</label><input type="text" id="mrhtech" data-k="mrhtech" value="${esc(R.techno ?? '')}" placeholder="C/C++" autocomplete="off"></div>
+        <div><label class="lab" for="mrhville">Ville</label><input type="text" id="mrhville" data-k="mrhville" value="${esc(R.ville ?? '')}" placeholder="Paris" autocomplete="off"></div></div>
+        <label class="lab" for="mrhposte" style="margin-top:8px">Offre de … (variantes O)</label>
+        <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste || '')}" placeholder="Key Account Manager Défense" autocomplete="off"></div>
+      <div class="grp"><h3>${N === 1 ? 4 : 5}. Commentaires des RH</h3><p class="hint">G = commentaire général, O = commentaire sur l’offre. Modifie le texte si besoin.</p>
         ${P.map((n, i) => `<div class="person mgr" style="margin-top:10px"><b style="font-size:15px">@${esc(n)}</b>
           ${vchips('mrhg', n, i, -1, ['G1','G2','G3','G4','G5'], 0)}
           ${vchips('mrho', n, i, -1, ['O1','O2','O3'], 1)}
           <textarea data-k="mrhcom" data-id="${esc(n)}" placeholder="Commentaire pour ${esc(n)}" aria-label="Commentaire ${esc(n)}">${esc(R.com[n] || '')}</textarea></div>`).join('')}</div>
-      ${senior ? `<div class="grp"><h3>Manager cité</h3>
-        <input type="text" list="dl-contacts" autocomplete="off" data-k="mrhmgr" value="${esc(R.mgr)}" placeholder="Prénom du manager" aria-label="Prénom du manager">
+      ${senior ? `<div class="grp"><h3>${N === 1 ? 5 : 6}. Manager cité</h3>
+        <input type="text" list="dl-contacts" autocomplete="off" data-k="mrhmgr" value="${esc(R.mgr || '')}" placeholder="Prénom du manager" aria-label="Prénom du manager">
         ${vchips('mrhm', '', 0, -1, ['1','2','3'], 1)}
-        <textarea data-k="mrhmgrcom" placeholder="Commentaire pour le manager (facultatif)" aria-label="Commentaire manager">${esc(R.mgrCom)}</textarea>
-        <p class="hint">Les variantes du manager reprennent la techno et la ville du bloc Post.</p></div>` : ''}
-      <div class="grp"><h3>Roulement</h3><p class="hint">Réglé une fois. S1 = toi (Stormshield).</p>
+        <textarea data-k="mrhmgrcom" placeholder="Commentaire pour le manager (facultatif)" aria-label="Commentaire manager">${esc(R.mgrCom || '')}</textarea>
+        <p class="hint">Les variantes reprennent la techno et la ville du bloc Offre.</p></div>` : ''}
+      <div class="grp"><h3>Roulement</h3><p class="hint">Réglé une fois. S1 = Stormshield.</p>
         ${[0,1,2].map(i => `<label class="lab" for="rota${i}" style="margin-top:6px">Semaine ${i + 2}</label><input type="text" id="rota${i}" data-k="rota" data-i="${i}" value="${esc((st.S.rota || [])[i] || '')}" placeholder="${esc(['William','Alaix','Gauthier'][i])}" autocomplete="off">`).join('')}</div>
-    </aside><div class="wall${senior ? '' : ' one'}">
-      <div class="win"><div class="wt">Message aux RH · ${esc(P.join(', ').replace(/, ([^,]*)$/, ' et $1'))}</div><div class="body" id="pv-mrh-g"></div><div class="acts"><button class="btn main" data-act="mrhcopy" data-id="g">Copier le message</button></div></div>
-      ${senior ? `<div class="win"><div class="wt">Message au manager cité</div><div class="body" id="pv-mrh-m"></div><div class="acts"><button class="btn main" data-act="mrhcopy" data-id="m">Copier le message</button></div></div>` : ''}
+    </aside><div class="wall one">
+      <div class="win"><div class="wt">Mail à ${esc(S)}</div>
+        <div class="hd" style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)"><span>Objet</span><div class="ro" id="pv-mrh-s" style="flex:1">${esc(mrhSubj(N))}</div><button class="btn ghost sm" data-act="mrhsubj">Copier</button></div>
+        <div class="body" id="pv-mrh"></div><div class="acts"><button class="btn main" data-act="mrhcopy">Copier le mail</button><button class="btn" data-act="mrhsubj">Copier l’objet</button></div></div>
     </div></div>
-    <p class="note">« Copier le message » copie le texte : ${N === 1 ? 'envoie-le' : 'envoie-le à ' + esc(mrhPub(N)) + ', qui le transmettra'}. Les textes se modifient dans Options › Textes messages › Message RH.</p>`;
+    <p class="note">« Copier le mail » copie tout le texte (gras compris) : colle-le dans Mail avec ⌘V${N === 1 ? '' : ' et joins le ' + med.toUpperCase()}. Les textes se modifient dans Options › Textes messages › Messages RH &amp; recrutement.</p>`;
 }
+function rhTextes(tplHTML){
+  const V = (kind, lab, vv) => `<h4 class="tg">${esc(lab)}</h4>` + VARIANTES[kind].slice(1).map((d, k) => varBlock(VKEY(kind, k + 1), 'Variante ' + (k + 1), d, getVar(kind, k + 1), vv)).join('');
+  const G = TEAM_VARIANTES.map((L, i) => `<h4 class="tg">Commentaires généraux G1 à G5 · ${['1re', '2e', '3e'][i]} personne</h4>` + L.map((d, n) => varBlock(VKEY('team' + i, n), 'G' + (n + 1), d, getTV(i, n))).join('')).join('');
+  return `<h4 class="tg">Textes du mail Message RH</h4><p class="hint">Le mail complet de Message RH : le mail, puis les messages LinkedIn à envoyer.</p>${['mrh_mail', 'mrh_mail1', 'mrh_groupe', 'mrh_mgr'].map(k => tplHTML(TPL_BY[k])).join('')}
+    <h3 style="margin-top:26px">Variantes de commentaires</h3><p class="hint">Les mêmes variantes servent dans Message RH, Recrutement teams et Recrutement team RH.</p>
+    ${G}${V('rh2', 'Commentaires offre O1 à O3 · 1re et 3e personne ({poste})', ['poste'])}${V('rh3', 'Commentaires offre O1 à O3 · 2e personne ({poste})', ['poste'])}${V('mgr', 'Commentaires du manager cité 1 à 3', ['techno', 'ville'])}${V('rh1', 'Commentaires RH-1 (Recrutement teams)', ['techno', 'ville'])}
+    <details class="tpl" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700">Textes des catégories Recrutement teams et Recrutement team RH</summary>${['msg_manager', 'msg_team'].map(k => tplHTML(TPL_BY[k])).join('')}</details>`; }
 function renderTextes(kind){
   const TABS = TXT_TABS.filter(t => t.kind === kind), ck = kind === 'msg' ? 'tplCatMsg' : 'tplCat';
   const T = TABS.find(t => t.id === st.S[ck]) || TABS[0];
   const tpls = t => t.g ? TPL.filter(x => x.g === t.g) : t.tpl.map(k => TPL_BY[k]);
-  const count = t => (t.g ? SUBJ_LIST(t.g).length : 0) + tpls(t).length + (t.vars ? t.vars.reduce((a, v) => a + VARIANTES[v[0]].length - 1, 0) : 0) + (t.team ? TEAM_VARIANTES.reduce((a, x) => a + x.length, 0) : 0);
+  const count = t => (t.g ? SUBJ_LIST(t.g).length : 0) + tpls(t).length + (t.vars ? t.vars.reduce((a, v) => a + VARIANTES[v[0]].length - 1, 0) : 0) + (t.team ? TEAM_VARIANTES.reduce((a, x) => a + x.length, 0) : 0) + (t.rh ? 32 : 0);
   const tplHTML = t => { const mod = st.S.tpl && typeof st.S.tpl[t.k] === 'string' && st.S.tpl[t.k] !== t.def;
         return `<div class="tpl">
         <div class="tplh"><label class="lab" for="tpl-${t.k}">${esc(t.label)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
           <button class="btn ghost sm" data-act="tplreset" data-id="${t.k}" ${mod ? '' : 'disabled'}>Texte d’origine</button></div>
         <div class="vars">${t.vars.map(v => `<button class="var" data-ins="{${v}}" data-id="${t.k}">{${v}}</button>`).join('')}</div>
         ${t.note ? `<p class="hint">${esc(t.note)}</p>` : ''}
-        ${T.id === 'msgteam' && t.k === 'msg_team' ? '<p class="hint">Ce texte est le même que le message 2 de Recrutement teams.</p>' : ''}
         <textarea id="tpl-${t.k}" data-k="tpl" data-id="${t.k}" rows="12" spellcheck="true">${esc(tplText(t.k))}</textarea></div>`; };
   const subs = T.g ? SUBJ_LIST(T.g) : [];
   return `<div class="strip"><h2>${kind === 'msg' ? 'Textes messages' : 'Textes mail'}</h2></div>
@@ -1070,7 +1057,7 @@ function renderTextes(kind){
       <p class="hint">Choisis une catégorie : tu ne vois que ses objets, ses textes et ses variantes. Modifie-les ici et tous les brouillons se mettent à jour. Les mots entre accolades sont remplis automatiquement : clique sur une étiquette pour l’insérer à l’endroit du curseur.</p>
       <div class="tplnav" role="group" aria-label="Catégorie">${TABS.map(t => `<button class="chip" data-tplg="${t.id}" aria-pressed="${t === T}">${esc(t.label)} <small>${count(t)}</small></button>`).join('')}</div>
       ${subs.length ? `<h4 class="tg">Objets des mails</h4>` + subjBlock(T.g) : ''}
-      <h4 class="tg">Textes</h4>${tpls(T).map(tplHTML).join('')}
+      ${T.rh ? rhTextes(tplHTML) : `<h4 class="tg">Textes</h4>${tpls(T).map(tplHTML).join('')}`}
       ${T.vars ? T.vars.map(([kind, lab, vv]) => `<h4 class="tg">Variantes · ${esc(lab)}</h4>` + VARIANTES[kind].slice(1).map((d, k) => varBlock(VKEY(kind, k + 1), 'Variante ' + (k + 1), d, getVar(kind, k + 1), vv)).join('')).join('') : ''}
       ${T.team ? TEAM_VARIANTES.map((L, i) => `<h4 class="tg">Variantes · commentaire RH-${i + 1}</h4>` + L.map((d, n) => varBlock(VKEY('team' + i, n), 'Variante ' + (n + 1), d, getTV(i, n))).join('')).join('') : ''}
     </section></div>`;
@@ -1121,7 +1108,7 @@ function renderCompte(){
     </section></div>`;
 }
 function refresh(){
-  if (/^msgrh/.test(view())) { const N = mrhWeek(), g = document.getElementById('pv-mrh-g'), m = document.getElementById('pv-mrh-m'); if (g) g.innerHTML = toHTML(mrhGroupT(N)); if (m) m.innerHTML = toHTML(mrhMgrT(N)); }
+  if (/^msgrh/.test(view())) { const N = mrhWeek(), g = document.getElementById('pv-mrh'), o = document.getElementById('pv-mrh-s'); if (g) g.innerHTML = toHTML(mrhMailT(N)); if (o) o.textContent = mrhSubj(N); }
   if (st.D.mproc) for (const id of st.D.mproc.langs) { const pv = document.getElementById('pv-mp-' + id); if (pv) pv.innerHTML = toHTML(mpT(id)); }
   { const pt = document.getElementById('pv-team'); if (pt) pt.innerHTML = toHTML(teamT()); }
   for (const w of ['a','b']) { const pm = document.getElementById('pv-msg-' + w); if (pm) pm.innerHTML = toHTML(msgT(w)); }
@@ -1233,7 +1220,7 @@ app.addEventListener('input', e => {
   else if (k === 'plink') procOf(t.dataset.l).link = t.value;
   else if (k === 'mpauteur') PSTORE().auteur = t.value;
   else if (k === 'mpresp') PSTORE().resp = t.value;
-  else if (k === 'mrhlink') mrhOf(mrhWeek()).link = t.value;
+  else if (k === 'mrhpost') mrhOf(mrhWeek()).post = t.value;
   else if (k === 'mrhposte') mrhOf(mrhWeek()).poste = t.value;
   else if (k === 'mrhtech') mrhOf(mrhWeek()).techno = t.value;
   else if (k === 'mrhauteur') mrhOf(1).auteur = t.value;
@@ -1282,11 +1269,13 @@ app.addEventListener('click', e => {
   if (act === 'login') { const g = document.getElementById('login'); if (g) g.hidden = false; return; }
   if (act === 'syncnow') { window.__stormPull && window.__stormPull(); return; }
   if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); keepScroll(render); return; }
+  if (b.dataset.mrhmedia) { mrhOf(mrhWeek()).media = b.dataset.mrhmedia; save(); keepScroll(render); return; }
   if (b.dataset.mrhappr) { mrhOf(mrhWeek()).appr = b.dataset.mrhappr; save(); keepScroll(render); return; }
   if (act === 'mrhg' || act === 'mrho') { const N = mrhWeek(); mrhOf(N).com[id] = mrhVarTxt(N, +b.dataset.i, act === 'mrhg' ? 'g' : 'o', +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhm') { const R = mrhOf(mrhWeek()), M = R; R.mgrCom = fillStr(getVar('mgr', +b.dataset.n), {techno: {v: (M.techno || '').trim() || '[techno]'}, ville: {v: (M.ville || '').trim() || '[ville]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); save(); keepScroll(render); return; }
-  if (act === 'mrhcopy') { const N = mrhWeek(); copyRich(id === 'm' ? mrhMgrT(N) : mrhGroupT(N), 'Message copié : colle-le avec ⌘V'); return; }
-  if (act === 'newmrh') { const N = mrhWeek(), prev = JSON.stringify(mrhOf(N)); const o = mrhOf(N); st.D.mrh[N] = {appr:o.appr, auteur:o.auteur, resp:o.resp, link:'', poste:'', techno:'', ville:'', com:{}, mgr:'', mgrCom:''}; save(); render(); toast('Post vidé', () => { st.D.mrh[N] = JSON.parse(prev); save(); render(); }); return; }
+  if (act === 'mrhcopy') { const N = mrhWeek(), T = mrhMailT(N); copyRich(T, missing(T) ? 'Mail copié, mais il reste des [cases] à remplir' : 'Mail copié : colle-le dans Mail avec ⌘V'); return; }
+  if (act === 'mrhsubj') { copy(mrhSubj(mrhWeek()), 'Objet'); return; }
+  if (act === 'newmrh') { const N = mrhWeek(), prev = JSON.stringify(mrhOf(N)); const o = mrhOf(N); st.D.mrh[N] = {appr:o.appr, resp:o.resp, media:o.media, post:'', poste:'', techno:'', ville:'', com:{}, mgr:'', mgrCom:''}; save(); render(); toast('Post vidé', () => { st.D.mrh[N] = JSON.parse(prev); save(); render(); }); return; }
   if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = getTV(i, n); save(); keepScroll(render); return; }
   if (act === 'mfill') { const M = st.D.msg, i = +b.dataset.i;
     const it0 = M[id].items[i], T = varTokens(id === 'b' ? ['rh1','rh2','rh3'][i] : 'mgr', it0.var || 1, msgVars(M));
