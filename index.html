@@ -117,6 +117,22 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 [hidden]{display:none!important}
 .cats .sub a{padding:9px 12px;min-height:40px;font-size:14px;font-weight:600}.cats .sub a b{font-size:14px;font-weight:600}
 .optpage{max-width:900px}
+.mrhrow{display:flex;align-items:stretch;gap:4px}.mrhrow>a{flex:1}
+.calbtn{all:unset;box-sizing:border-box;width:40px;min-height:40px;display:grid;place-items:center;border-radius:10px;color:#c9c1f0;cursor:pointer}.calbtn:hover{background:rgba(255,255,255,.1)}.calbtn:focus-visible{outline:3px solid var(--cyan)}.calbtn[aria-expanded=true]{background:#fff;color:#5a4fa0}
+.calbtn svg{width:20px;height:20px}
+.calpanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:45;background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.calpanel .calhd{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}.calpanel .calhd h2{margin:0;font-size:19px;flex:1}
+.calpanel .calbd{overflow:auto;padding:14px 18px 40px;flex:1}
+.calpanel .seg{margin-bottom:10px}.calpanel .seg button{min-height:40px;font-size:14px}
+.calpanel input[type=date]{width:100%;border:1px solid var(--line);background:light-dark(#fbfcfe,#0c1629);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.calback{position:fixed;inset:0;z-index:44;background:rgba(10,12,30,.35)}
+.callast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 6px}.callast div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px}.callast b{display:block;font-size:14px}
+.calm{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--purple);margin:18px 0 6px}
+.cali{display:grid;grid-template-columns:62px minmax(0,1fr) 36px;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.cali .d{font-weight:800;font-size:14px;line-height:1.2}.cali .d small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.cali .w b{font-size:15px}.cali .w span{display:block;font-size:13px;color:var(--mute)}.cali .w i{font-style:normal;display:block;font-size:14px}
+.cali button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;color:var(--mute)}.cali button:hover{background:var(--soft);color:var(--ink)}
+
 .ctrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) 44px;gap:8px;margin-bottom:8px}
 .bulk{margin-top:12px}.bulk summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:32px}.bulk textarea{margin:6px 0 8px}
 @media(max-width:600px){.ctrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ctrow input[type=email]{grid-column:1/3;grid-row:2}}
@@ -227,7 +243,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
       <a href="#msgmanager" data-tab="msgmanager"><b>Recrutement teams</b></a>
       <a href="#msgteam" data-tab="msgteam"><b>Recrutement team RH</b></a>
       <a href="#msgprocess" data-tab="msgprocess"><b>Message process</b></a>
-      <a href="#msgrh" data-tab="msgrh"><b>Message RH</b></a>
+      <div class="mrhrow"><a href="#msgrh" data-tab="msgrh"><b>Message RH</b></a><button class="calbtn" id="calbtn" type="button" aria-expanded="false" aria-controls="calpanel" aria-label="Calendrier des posts RH" title="Calendrier des posts RH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
       <a href="#msgrh1" data-tab="msgrh1" class="sub2"><b>Stormshield</b></a>
       <a href="#msgrh2" data-tab="msgrh2" class="sub2"><b>William</b></a>
       <a href="#msgrh3" data-tab="msgrh3" class="sub2"><b>Alaix</b></a>
@@ -244,6 +260,9 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
     <a href="#compte" data-tab="compte" class="acct"><b><i class="dot" id="syncDot"></i>Compte</b><span id="acctSub">Enregistré sur cet appareil</span></a>
   </nav>
   <main id="app"></main>
+<div class="calback" id="calback" hidden></div>
+<aside class="calpanel" id="calpanel" role="dialog" aria-modal="true" aria-labelledby="calttl" hidden></aside>
+
 </div>
 <datalist id="dl-contacts"></datalist>
 <div class="login" id="login" hidden><form id="loginForm" class="lcard">
@@ -615,6 +634,7 @@ const norm = () => { const p = st.D.proc;
   if (!st.S.contacts) st.S.contacts = [];
   if (!st.D.msg || !st.D.msg.a || !st.D.msg.a.items) st.D.msg = MSG_FRESH();
   if (!st.D.team) st.D.team = TEAM_FRESH();
+  if (!Array.isArray(st.S.cal)) st.S.cal = [];
   if (st.D.msg.accroche == null) Object.assign(st.D.msg, {accroche:'mettre les mains dans le code', poste:'', auteur:''});
 };
 norm();
@@ -1177,6 +1197,7 @@ function render(){
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
   { const g = ['msgmanager','msgteam','msgprocess'].includes(view()) || /^msgrh/.test(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
     ['msgmanager','msgteam','msgprocess'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
+    { const cb = $('#calbtn'); if (cb) cb.hidden = !!HID.msgrh; }
     document.querySelectorAll('#msgsub [data-tab^=msgrh]').forEach(a => { a.hidden = !!HID.msgrh; if (/^msgrh\d/.test(a.dataset.tab)) { const k = +a.dataset.tab.slice(5); a.querySelector('b').innerHTML = (k === 1 ? 'Stormshield' : 'Publié par ' + esc(mrhPub(k))); } });
     { const a = document.querySelector('#msgsub [data-tab=msgrh]'); if (a) { if (/^msgrh/.test(view())) a.setAttribute('aria-current', 'page'); } }
     const hm = !!(HID.msgmanager && HID.msgteam && HID.msgprocess && HID.msgrh); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
@@ -1354,6 +1375,47 @@ function setOpt(open){ $('#optbtn').setAttribute('aria-expanded', open); $('#opt
 $('#optbtn').addEventListener('click', () => setOpt($('#optsub').hidden));
 function setMsgs(open){ $('#msgbtn').setAttribute('aria-expanded', open); $('#msgsub').hidden = !open; }
 $('#msgbtn').addEventListener('click', () => setMsgs($('#msgsub').hidden));
+const CAL_APPR = [['equipe','Équipe'],['junior','Offres Junior'],['gif','Gif'],['senior','Senior']];
+const CALF = {date:'', pub:'', appr:'', offre:''};
+const isoD = t => new Date(t).toISOString().slice(0, 10);
+function calReset(){ const N = mrhWeek(), R = mrhOf(N); Object.assign(CALF, {date: isoD(wedOf(new Date())), pub: mrhPub(N), appr: R.appr || 'equipe', offre: R.appr === 'senior' ? (R.poste || '') : ''}); }
+function renderCal(){
+  const L = (st.S.cal || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
+  const pubs = ['Stormshield', ...ROTA()], fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
+  const last = pubs.map(p => { const e = L.find(x => x.pub === p); return `<div><b>${esc(p)}</b>${e ? fd(e.date, {day:'numeric', month:'short', year:'numeric'}) : 'jamais'}</div>`; }).join('');
+  let mo = '', rows = '';
+  L.forEach(e => { const m = fd(e.date, {month:'long', year:'numeric'}); if (m !== mo) { mo = m; rows += `<div class="calm">${esc(m)}</div>`; }
+    rows += `<div class="cali"><div class="d">${fd(e.date, {day:'numeric'})} ${fd(e.date, {month:'short'})}<small>${fd(e.date, {weekday:'short'})}</small></div><div class="w"><b>${esc(e.pub)}</b><span>Approche ${esc((CAL_APPR.find(a => a[0] === e.appr) || ['', e.appr])[1])}</span>${e.offre ? `<i>${esc(e.offre)}</i>` : ''}</div><button data-caldel="${esc(e.id)}" aria-label="Supprimer le post du ${fd(e.date, {day:'numeric', month:'long'})}" title="Supprimer">✕</button></div>`; });
+  $('#calpanel').innerHTML = `<div class="calhd"><h2 id="calttl">Calendrier des posts RH</h2><button class="btn" data-calclose aria-label="Fermer">✕</button></div>
+  <div class="calbd">
+    <p class="hint">Note qui a publié, quand, et quelle offre.</p>
+    <label class="lab" for="caldate">Date du post</label><input type="date" id="caldate" value="${esc(CALF.date)}">
+    <label class="lab" style="margin-top:10px">Qui a publié</label>
+    <div class="seg" role="group" aria-label="Qui a publié" style="grid-template-columns:repeat(2,1fr)">${pubs.map(p => `<button type="button" data-calpub="${esc(p)}" aria-pressed="${CALF.pub === p}">${esc(p)}</button>`).join('')}</div>
+    <label class="lab">Approche</label>
+    <div class="seg" role="group" aria-label="Approche" style="grid-template-columns:repeat(2,1fr)">${CAL_APPR.map(([k, n]) => `<button type="button" data-calappr="${k}" aria-pressed="${CALF.appr === k}">${n}</button>`).join('')}</div>
+    <label class="lab" for="caloffre">Offre(s)</label><input type="text" id="caloffre" value="${esc(CALF.offre)}" placeholder="Key Account Manager Défense, Stagiaire dev…" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn main" data-caladd style="flex:1">Ajouter au calendrier</button><button class="btn" data-calcur title="Reprendre qui publie, l’approche et l’offre de Message RH">Post en cours</button></div>
+    <div class="calm" style="margin-top:24px">Dernière publication</div><div class="callast">${last}</div>
+    ${rows || '<p class="hint" style="margin-top:16px">Aucun post noté pour l’instant.</p>'}
+  </div>`;
+}
+function calOpen(on){ if (on) { calReset(); renderCal(); } $('#calpanel').hidden = !on; $('#calback').hidden = !on; $('#calbtn').setAttribute('aria-expanded', on); if (on) setTimeout(() => $('#caldate').focus(), 30); else $('#calbtn').focus(); }
+$('#calbtn').addEventListener('click', () => calOpen($('#calpanel').hidden));
+$('#calback').addEventListener('click', () => calOpen(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#calpanel').hidden) calOpen(false); });
+$('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') CALF.date = e.target.value; if (e.target.id === 'caloffre') CALF.offre = e.target.value; });
+$('#calpanel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0;
+  if (b.hasAttribute('data-calclose')) return calOpen(false);
+  if (b.dataset.calpub) CALF.pub = b.dataset.calpub;
+  else if (b.dataset.calappr) CALF.appr = b.dataset.calappr;
+  else if (b.hasAttribute('data-calcur')) calReset();
+  else if (b.hasAttribute('data-caladd')) { if (!CALF.date || !CALF.pub) { toast('Choisis une date et qui a publié'); return; }
+    (st.S.cal = st.S.cal || []).push({id: Date.now().toString(36), t: Date.now(), date: CALF.date, pub: CALF.pub, appr: CALF.appr, offre: CALF.offre.trim()}); save(); CALF.offre = ''; toast('Post ajouté au calendrier'); }
+  else if (b.dataset.caldel) { st.S.cal = (st.S.cal || []).filter(x => x.id !== b.dataset.caldel); save(); }
+  else return;
+  renderCal(); const P2 = $('#calpanel .calbd'); if (P2) P2.scrollTop = y; });
+
 function setMails(open){ $('#mailbtn').setAttribute('aria-expanded', open); $('#mailsub').hidden = !open; }
 $('#mailbtn').addEventListener('click', () => setMails($('#mailsub').hidden));
 addEventListener('hashchange', render);
