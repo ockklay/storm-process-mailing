@@ -228,10 +228,10 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
       <a href="#msgteam" data-tab="msgteam"><b>Recrutement team RH</b></a>
       <a href="#msgprocess" data-tab="msgprocess"><b>Message process</b></a>
       <a href="#msgrh" data-tab="msgrh"><b>Message RH</b></a>
-      <a href="#msgrh1" data-tab="msgrh1" class="sub2"><b>Semaine 1</b></a>
-      <a href="#msgrh2" data-tab="msgrh2" class="sub2"><b>Semaine 2</b></a>
-      <a href="#msgrh3" data-tab="msgrh3" class="sub2"><b>Semaine 3</b></a>
-      <a href="#msgrh4" data-tab="msgrh4" class="sub2"><b>Semaine 4</b></a>
+      <a href="#msgrh1" data-tab="msgrh1" class="sub2"><b>Stormshield</b></a>
+      <a href="#msgrh2" data-tab="msgrh2" class="sub2"><b>William</b></a>
+      <a href="#msgrh3" data-tab="msgrh3" class="sub2"><b>Alaix</b></a>
+      <a href="#msgrh4" data-tab="msgrh4" class="sub2"><b>Gauthier</b></a>
     </div>
     <button class="optbtn" id="optbtn" aria-expanded="false" aria-controls="optsub"><b>Options</b><span>Responsable, carnet, textes, catégories</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="optsub" hidden>
@@ -443,7 +443,7 @@ As for the commentary, here is one we have already written, in case you need it.
 I am available if you need help with your comment or if you have any questions about this.
 
 Best regards,`},
-  {k:'mrh_mail', g:'Message RH', label:'Mail à la personne qui publie (semaines 2, 3, 4)', note:'{destinataire} = la personne qui publie. {media} = pdf ou gif. {post} = le texte du post. {messages} = les messages LinkedIn ci-dessous. Les lignes entre ** ** sont en gras.', vars:['destinataire','media','post','messages'], def:`Hello {destinataire},
+  {k:'mrh_mail', g:'Message RH', label:'Mail à la RH qui publie', note:'{destinataire} = la personne qui publie. {media} = pdf ou gif. {post} = le texte du post. {messages} = les messages LinkedIn ci-dessous. Les lignes entre ** ** sont en gras.', vars:['destinataire','media','post','messages'], def:`Hello {destinataire},
 
 J’espère que tu vas bien ?
 Je te joins ici le post à publier sur Linkedin en mode collaboratif et les messages du jour à envoyer via messagerie Linkedin.
@@ -456,7 +456,7 @@ Je te joins ici le post à publier sur Linkedin en mode collaboratif et les mess
 **Voici les messages LinkedIn :**
 
 {messages}`},
-  {k:'mrh_mail1', g:'Message RH', label:'Mail au responsable (semaine 1 · Stormshield)', note:'Pas de post à joindre : c’est toi qui publies. {destinataire} = ton responsable, qui envoie les messages. {lien} = le lien du post.', vars:['destinataire','lien','messages'], def:`Hello {destinataire},
+  {k:'mrh_mail1', g:'Message RH', label:'Mail au responsable (Stormshield publie)', note:'Pas de post à joindre : c’est toi qui publies. {destinataire} = ton responsable, qui envoie les messages. {lien} = le lien du post.', vars:['destinataire','lien','messages'], def:`Hello {destinataire},
 
 J’espère que tu vas bien ?
 Le post LinkedIn du mercredi est publié sur la page Stormshield : {lien}
@@ -473,7 +473,7 @@ Le post LinkedIn du mercredi est en ligne ! Voici des propositions de commentair
 
 Un grand merci !
 {auteur}`},
-  {k:'mrh_mgr', g:'Message RH', label:'Message LinkedIn au manager cité (approche Senior)', note:'La ligne avec {commentaire} disparaît s’il n’y a pas de commentaire. {publie} = « Je viens de publier », ou « Chloé notre CM vient de publier » en semaine 1 (prénom pris dans Compte).', vars:['prenom','publie','commentaire','auteur'], def:`Bonjour {prenom},
+  {k:'mrh_mgr', g:'Message RH', label:'Message LinkedIn au manager cité (approche Senior)', note:'La ligne avec {commentaire} disparaît s’il n’y a pas de commentaire. {publie} = « Je viens de publier », ou « Chloé notre CM vient de publier » quand Stormshield publie (prénom pris dans Compte).', vars:['prenom','publie','commentaire','auteur'], def:`Bonjour {prenom},
 
 {publie} un post LinkedIn à propos d’un recrutement dans ton équipe, dans lequel tu es mentionné.
 C'est à toi de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si tu les réalises dans l’heure qui suit la publication, comme :
@@ -957,7 +957,7 @@ function renderMsg(){
 const SUBJ_LIST = g => g === 'Veille Matin' ? VEILLE.map(m => [m.id, 'Objet · ' + m.code + ' ' + m.name, m.subject])
   : g === 'RH Mercredi' ? [['rh', 'Objet · mail à l’équipe', RH_SUBJECT], ['rhc', 'Objet · mail au manager mentionné (Senior)', RH_SUBJECT]]
   : g === 'Mail process' ? PROC.map(pl => ['proc_' + pl.id, 'Objet · ' + pl.code + ' ' + pl.name, PROC_SUBJECT(pl.code)])
-  : g === 'Message RH' ? [['mrh', 'Objet · semaines 2, 3, 4 ({semaine} = prénom en majuscules)', MRH_SUBJ], ['mrh1', 'Objet · semaine 1 (Stormshield)', MRH_SUBJ1]] : [];
+  : g === 'Message RH' ? [['mrh', 'Objet · une RH publie ({semaine} = prénom en majuscules)', MRH_SUBJ], ['mrh1', 'Objet · Stormshield publie', MRH_SUBJ1]] : [];
 const MRH_SUBJ = 'Post LinkedIn RH collaboratif Stormshield - à publier (SEMAINE {semaine})', MRH_SUBJ1 = 'Post LinkedIn RH collaboratif Stormshield - messages à envoyer (SEMAINE STORMSHIELD)';
 const subjBlock = g => SUBJ_LIST(g).map(([k, lab, def]) => { const mod = typeof st.S.subj[k] === 'string' && st.S.subj[k] !== def;
   return `<div class="tpl"><div class="tplh"><label class="lab" for="subj-${k}">${esc(lab)}</label>${mod ? '<span class="mod">modifié</span>' : ''}
@@ -986,7 +986,7 @@ const curWeek = () => { const n = Math.round((wedOf(new Date()) - MRH_REF) / (7 
 const weekDate = N => new Date(wedOf(new Date()) + ((N - curWeek() + 4) % 4) * 7 * 864e5);
 const ROTA = () => { const r = st.S.rota || []; return [0, 1, 2].map(i => (r[i] || '').trim() || ['William', 'Alaix', 'Gauthier'][i]); };
 const mrhOf = N => { st.D.mrh ||= {}; const R = (st.D.mrh[N] ||= {appr:'senior', poste:'', com:{}, mgr:'', mgrCom:''}); R.com ||= {}; return R; };
-const mrhWeek = () => { const m = view().match(/^msgrh([1-4])$/); return m ? +m[1] : curWeek(); };
+const mrhWeek = () => { const m = view().match(/^msgrh([1-4])$/); return m ? +m[1] : (st.S.mrhLast || 1); };
 const mrhPub = N => N === 1 ? 'Stormshield' : ROTA()[N - 2];
 const mrhSender = N => N === 1 ? (mrhOf(1).resp || '').trim() || boss() : ROTA()[N - 2];
 const mrhTo = N => ROTA().filter((_, i) => N === 1 || i !== N - 2);
@@ -1005,14 +1005,15 @@ function mrhMailT(N){ const R = mrhOf(N), msgs = [...mrhGroupT(N), ...(R.appr ==
     : fill('mrh_mail', {destinataire: {v: mrhPub(N)}, media: mrhMedia(R), post: f(R.post, 'texte du post LinkedIn à publier'), messages: msgs}); }
 const mrhVarTxt = (N, i, src, n) => { const R = mrhOf(N); return src === 'g' ? getTV(i, n) : fillStr(getVar(['rh2','rh3','rh2'][i] , n), {poste: {v: (R.poste || '').trim() || '[intitulé du poste]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); };
 function renderMsgRH(){
-  const N = mrhWeek(), R = mrhOf(N), P = mrhTo(N), cw = curWeek(), senior = R.appr === 'senior', S = mrhSender(N), med = mrhMedia(R);
+  if (st.S.mrhLast !== mrhWeek()) { st.S.mrhLast = mrhWeek(); save(); }
+  const N = mrhWeek(), R = mrhOf(N), P = mrhTo(N), cw = curWeek(), senior = R.appr === 'senior', S = mrhSender(N), med = mrhMedia(R), CH = N === 1 || senior;
   const d = weekDate(N).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', timeZone:'UTC'});
   const pl = P.join(', ').replace(/, ([^,]*)$/, ' et $1');
-  return `<div class="strip"><h2>Message RH · Semaine ${N}</h2><button class="btn" data-act="newmrh">Nouveau post</button></div>
+  return `<div class="strip"><h2>Message RH · ${esc(mrhPub(N))}</h2><button class="btn" data-act="newmrh">Nouveau post</button></div>
     <div class="desk"><aside class="opts">
-      <div class="grp"><h3>Semaine</h3>
-        <div class="seg" role="group" aria-label="Semaine" style="grid-template-columns:repeat(4,1fr)">${[1,2,3,4].map(k => `<a class="segl" href="#msgrh${k}" aria-pressed="${k === N}"><b>S${k}</b><small>${esc(mrhPub(k))}${k === cw ? ' · cette sem.' : ''}</small></a>`).join('')}</div>
-        <p class="hint" style="margin-top:10px">${N === cw ? 'Post de la semaine en cours' : 'Prochain post'} : <b>${esc(d)}</b>. ${N === 1 ? `Tu publies sur la page Stormshield, <b>${esc(S)}</b> envoie les messages à ${esc(pl)}.` : `<b>${esc(S)}</b> publie le post et envoie les messages à ${esc(pl)}.`}</p>
+      <div class="grp"><h3>Qui publie ?</h3>
+        <div class="seg" role="group" aria-label="Qui publie" style="grid-template-columns:repeat(2,1fr)">${[1,2,3,4].map(k => `<a class="segl" href="#msgrh${k}" aria-pressed="${k === N}"><b>${esc(mrhPub(k))}</b></a>`).join('')}</div>
+        <p class="hint" style="margin-top:10px">${N === 1 ? `Tu publies sur la page Stormshield, <b>${esc(S)}</b> envoie les messages à ${esc(pl)}.` : `<b>${esc(S)}</b> publie le post et envoie les messages à ${esc(pl)}.`}</p>
         ${N === 1 ? `<label class="lab" for="mrhresp" style="margin-top:8px">Responsable qui envoie les messages</label><input type="text" id="mrhresp" data-k="mrhresp" value="${esc(R.resp || '')}" placeholder="${esc(boss())}" autocomplete="off">
         <label class="lab" for="mrhlink" style="margin-top:8px">Lien du post LinkedIn</label><input type="url" id="mrhlink" inputmode="url" data-k="mrhlink" value="${esc(R.link || '')}" placeholder="https://www.linkedin.com/posts/…" autocomplete="off">` : ''}</div>
       <div class="grp"><h3>Approche</h3>
@@ -1027,10 +1028,10 @@ function renderMsgRH(){
       ${senior ? `<div class="grp"><h3>Offre</h3>
         <label class="lab" for="mrhposte">Offre de … (variantes O)</label>
         <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste || '')}" placeholder="Key Account Manager Défense" autocomplete="off"></div>` : ''}
-      <div class="grp"><h3>Commentaires des RH</h3><p class="hint">Les variantes suivent l’approche : ${({equipe:'G1 à G5 = équipe', junior:'J1 à J3 = offres junior', gif:'F1 à F3 = gif', senior:'O1 à O3 = l’offre (reprend « Offre de … »)'})[R.appr] || ''}${N === 1 ? '. Choisis la RH en charge du recrutement : elle n’a que les commentaires spécifiques S1 à S6, les autres gardent G et O' : ''}. Modifie le texte si besoin.</p>
-        ${N === 1 ? `<label class="lab" style="margin-top:8px">RH en charge de ce recrutement</label><div class="seg" role="group" aria-label="RH en charge" style="grid-template-columns:repeat(4,1fr)">${['', ...P].map(n => `<button data-mrhcharge="${esc(n || '-')}" aria-pressed="${(R.charge || '') === n}">${esc(n || 'Aucun')}</button>`).join('')}</div>` : ''}
-        ${P.map((n, i) => `<div class="person mgr" style="margin-top:10px"><b style="font-size:15px">@${esc(n)}</b>${N === 1 && R.charge === n ? ' <span style="font-size:13px;color:var(--blue);font-weight:600">· en charge du recrutement</span>' : ''}
-          ${N === 1 && R.charge === n ? vchips('mrhs', n, i, R.sv || 1, ['S1','S2','S3','S4','S5','S6'], 1)
+      <div class="grp"><h3>Commentaires des RH</h3><p class="hint">Les variantes suivent l’approche : ${({equipe:'G1 à G5 = équipe', junior:'J1 à J3 = offres junior', gif:'F1 à F3 = gif', senior:'O1 à O3 = l’offre (reprend « Offre de … »)'})[R.appr] || ''}${CH ? '. Choisis la RH en charge du recrutement : si elle commente, elle n’a que les commentaires spécifiques S1 à S6' : ''}. Modifie le texte si besoin.</p>
+        ${CH ? `<label class="lab" style="margin-top:8px">RH en charge de ce recrutement</label><div class="seg" role="group" aria-label="RH en charge" style="grid-template-columns:repeat(2,1fr)">${['', ...(N === 1 ? P : ROTA())].map(n => `<button data-mrhcharge="${esc(n || '-')}" aria-pressed="${(R.charge || '') === n}">${esc(n || 'Aucun')}${N > 1 && n === S ? ' (publie)' : ''}</button>`).join('')}</div>${N > 1 && R.charge === S ? `<p class="hint" style="margin-top:6px">${esc(S)} publie et gère ce recrutement : les deux autres gardent les commentaires O.</p>` : ''}` : ''}
+        ${P.map((n, i) => `<div class="person mgr" style="margin-top:10px"><b style="font-size:15px">@${esc(n)}</b>${CH && R.charge === n ? ' <span style="font-size:13px;color:var(--blue);font-weight:600">· en charge du recrutement</span>' : ''}
+          ${CH && R.charge === n ? vchips('mrhs', n, i, R.sv || 1, ['S1','S2','S3','S4','S5','S6'], 1)
             : R.appr === 'equipe' ? vchips('mrhg', n, i, -1, ['G1','G2','G3','G4','G5'], 0)
             : R.appr === 'junior' ? vchips('mrhj', n, i, -1, ['J1','J2','J3'], 1)
             : R.appr === 'gif' ? vchips('mrhf', n, i, -1, ['F1','F2','F3'], 1)
@@ -1043,8 +1044,8 @@ function renderMsgRH(){
         <p class="hint">Techno et ville servent seulement aux variantes 1 à 3 du manager.</p>
         ${vchips('mrhm', '', 0, -1, ['1','2','3'], 1)}
         <textarea data-k="mrhmgrcom" placeholder="Commentaire pour le manager (facultatif)" aria-label="Commentaire manager">${esc(R.mgrCom || '')}</textarea></div>` : ''}
-      <div class="grp"><h3>Roulement</h3><p class="hint">Réglé une fois. S1 = Stormshield.</p>
-        ${[0,1,2].map(i => `<label class="lab" for="rota${i}" style="margin-top:6px">Semaine ${i + 2}</label><input type="text" id="rota${i}" data-k="rota" data-i="${i}" value="${esc((st.S.rota || [])[i] || '')}" placeholder="${esc(['William','Alaix','Gauthier'][i])}" autocomplete="off">`).join('')}</div>
+      <div class="grp"><h3>Équipe RH</h3><p class="hint">Les 3 RH qui peuvent publier. Réglé une fois.</p>
+        ${[0,1,2].map(i => `<label class="lab" for="rota${i}" style="margin-top:6px">RH ${i + 1}</label><input type="text" id="rota${i}" data-k="rota" data-i="${i}" value="${esc((st.S.rota || [])[i] || '')}" placeholder="${esc(['William','Alaix','Gauthier'][i])}" autocomplete="off">`).join('')}</div>
     </aside><div class="wall one">
       <div class="win"><div class="wt">Mail à ${esc(S)}</div>
         <div class="hd" style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)"><span>Objet</span><div class="ro" id="pv-mrh-s" style="flex:1">${esc(mrhSubj(N))}</div><button class="btn ghost sm" data-act="mrhsubj">Copier</button></div>
@@ -1057,7 +1058,7 @@ function rhTextes(tplHTML){
   const G = TEAM_VARIANTES.map((L, i) => `<h4 class="tg">Approche Équipe · G1 à G5 · ${['1re', '2e', '3e'][i]} personne</h4>` + L.map((d, n) => varBlock(VKEY('team' + i, n), 'G' + (n + 1), d, getTV(i, n))).join('')).join('');
   return `<h4 class="tg">Textes du mail Message RH</h4><p class="hint">Le mail complet de Message RH : le mail, puis les messages LinkedIn à envoyer.</p>${['mrh_mail', 'mrh_mail1', 'mrh_groupe', 'mrh_mgr'].map(k => tplHTML(TPL_BY[k])).join('')}
     <h3 style="margin-top:26px">Variantes de commentaires</h3><p class="hint">Les mêmes variantes servent dans Message RH, Recrutement teams et Recrutement team RH.</p>
-    ${G}${[0, 1, 2].map(i => V('jun' + i, 'Approche Offres Junior · J1 à J3 · ' + ['1re', '2e', '3e'][i] + ' personne', [])).join('')}${[0, 1, 2].map(i => V('gif' + i, 'Approche Gif · F1 à F3 · ' + ['1re', '2e', '3e'][i] + ' personne', [])).join('')}${V('rh2', 'Approche Senior · O1 à O3 · 1re et 3e personne ({poste})', ['poste'])}${V('rh3', 'Approche Senior · O1 à O3 · 2e personne ({poste})', ['poste'])}${V('mgr', 'Commentaires du manager cité 1 à 3', ['techno', 'ville'])}${V('rhc', 'Commentaires spécifiques S1 à S6 · RH en charge du recrutement (semaine 1)', [])}${V('rh1', 'Commentaires RH-1 (Recrutement teams)', ['techno', 'ville'])}
+    ${G}${[0, 1, 2].map(i => V('jun' + i, 'Approche Offres Junior · J1 à J3 · ' + ['1re', '2e', '3e'][i] + ' personne', [])).join('')}${[0, 1, 2].map(i => V('gif' + i, 'Approche Gif · F1 à F3 · ' + ['1re', '2e', '3e'][i] + ' personne', [])).join('')}${V('rh2', 'Approche Senior · O1 à O3 · 1re et 3e personne ({poste})', ['poste'])}${V('rh3', 'Approche Senior · O1 à O3 · 2e personne ({poste})', ['poste'])}${V('mgr', 'Commentaires du manager cité 1 à 3', ['techno', 'ville'])}${V('rhc', 'Commentaires spécifiques S1 à S6 · RH en charge du recrutement (Stormshield, ou approche Senior)', [])}${V('rh1', 'Commentaires RH-1 (Recrutement teams)', ['techno', 'ville'])}
     <details class="tpl" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700">Textes des catégories Recrutement teams et Recrutement team RH</summary>${['msg_manager', 'msg_team'].map(k => tplHTML(TPL_BY[k])).join('')}</details>`; }
 function renderTextes(kind){
   const TABS = TXT_TABS.filter(t => t.kind === kind), ck = kind === 'msg' ? 'tplCatMsg' : 'tplCat';
@@ -1156,7 +1157,7 @@ function refresh(){
   if (ch) ch.innerHTML = VON().map(v => { const n = linksOf(v.id).length, s = st.D.sent[v.id];
     return `<button class="chip${s?' sent':''}" data-jump="${v.id}">${v.code} <b>${s?'✓':n}</b></button>`; }).join('');
 }
-function view(){ const h = location.hash.slice(1); if (/^msgrh[1-4]?$/.test(h)) return (st.S.hidden||{}).msgrh ? 'accueil' : h === 'msgrh' ? 'msgrh' + curWeek() : h; return ['veille','rh','process','msgmanager','msgteam','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+function view(){ const h = location.hash.slice(1); if (/^msgrh[1-4]?$/.test(h)) return (st.S.hidden||{}).msgrh ? 'accueil' : h === 'msgrh' ? 'msgrh' + (st.S.mrhLast || 1) : h; return ['veille','rh','process','msgmanager','msgteam','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
 const full = c => [c.first, c.last].filter(Boolean).join(' ').trim();
 const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
   return (st.S.contacts||[]).find(c => full(c).toLowerCase() === x || (c.first + ' ' + c.last + ' · ' + c.email).toLowerCase() === x) || null; };
@@ -1174,7 +1175,7 @@ function render(){
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
   { const g = ['msgmanager','msgteam','msgprocess'].includes(view()) || /^msgrh/.test(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
     ['msgmanager','msgteam','msgprocess'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
-    document.querySelectorAll('#msgsub [data-tab^=msgrh]').forEach(a => { a.hidden = !!HID.msgrh; if (/^msgrh\d/.test(a.dataset.tab)) { const k = +a.dataset.tab.slice(5); a.querySelector('b').innerHTML = 'Semaine ' + k + ' <small>' + esc(mrhPub(k)) + (k === curWeek() ? ' · cette sem.' : '') + '</small>'; } });
+    document.querySelectorAll('#msgsub [data-tab^=msgrh]').forEach(a => { a.hidden = !!HID.msgrh; if (/^msgrh\d/.test(a.dataset.tab)) { const k = +a.dataset.tab.slice(5); a.querySelector('b').innerHTML = (k === 1 ? 'Stormshield' : 'Publié par ' + esc(mrhPub(k))); } });
     { const a = document.querySelector('#msgsub [data-tab=msgrh]'); if (a) { if (/^msgrh/.test(view())) a.setAttribute('aria-current', 'page'); } }
     const hm = !!(HID.msgmanager && HID.msgteam && HID.msgprocess && HID.msgrh); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
   const mv = ['veille','rh','process'].includes(view());
@@ -1291,12 +1292,12 @@ app.addEventListener('click', e => {
   if (act === 'login') { const g = document.getElementById('login'); if (g) g.hidden = false; return; }
   if (act === 'syncnow') { window.__stormPull && window.__stormPull(); return; }
   if (act === 'mvar') { const it = st.D.msg[id].items[+b.dataset.i]; it.var = +b.dataset.n; it.com = ''; save(); keepScroll(render); return; }
-  if (b.dataset.mrhcharge) { const v = b.dataset.mrhcharge === '-' ? '' : b.dataset.mrhcharge, R = mrhOf(1);
+  if (b.dataset.mrhcharge) { const v = b.dataset.mrhcharge === '-' ? '' : b.dataset.mrhcharge, N = mrhWeek(), R = mrhOf(N);
     if (R.charge && R.charge !== v) delete R.com[R.charge];
-    R.charge = v; if (v && R.charge !== undefined) { R.sv = 1; R.com[v] = mrhSTxt(1); } save(); keepScroll(render); return; }
-  if (act === 'mrhs') { const R = mrhOf(1); R.sv = +b.dataset.n; R.com[id] = mrhSTxt(R.sv); save(); keepScroll(render); return; }
+    R.charge = v; if (v && mrhTo(N).includes(v)) { R.sv = 1; R.com[v] = mrhSTxt(1); } save(); keepScroll(render); return; }
+  if (act === 'mrhs') { const R = mrhOf(mrhWeek()); R.sv = +b.dataset.n; R.com[id] = mrhSTxt(R.sv); save(); keepScroll(render); return; }
   if (b.dataset.mrhmedia) { mrhOf(mrhWeek()).media = b.dataset.mrhmedia; save(); keepScroll(render); return; }
-  if (b.dataset.mrhappr) { const N = mrhWeek(), R = mrhOf(N); if (R.appr !== b.dataset.mrhappr) { R.appr = b.dataset.mrhappr; for (const n of Object.keys(R.com)) if (!(N === 1 && n === R.charge)) delete R.com[n]; } save(); keepScroll(render); return; }
+  if (b.dataset.mrhappr) { const N = mrhWeek(), R = mrhOf(N); if (R.appr !== b.dataset.mrhappr) { R.appr = b.dataset.mrhappr; for (const n of Object.keys(R.com)) if (n !== R.charge) delete R.com[n]; if (N > 1 && R.appr !== 'senior' && R.charge) { delete R.com[R.charge]; } } save(); keepScroll(render); return; }
   if (act === 'mrhg' || act === 'mrho') { const N = mrhWeek(); mrhOf(N).com[id] = mrhVarTxt(N, +b.dataset.i, act === 'mrhg' ? 'g' : 'o', +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhj' || act === 'mrhf') { const N = mrhWeek(); mrhOf(N).com[id] = getVar((act === 'mrhj' ? 'jun' : 'gif') + b.dataset.i, +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhm') { const R = mrhOf(mrhWeek()), M = R; R.mgrCom = fillStr(getVar('mgr', +b.dataset.n), {techno: {v: (M.techno || '').trim() || '[techno]'}, ville: {v: (M.ville || '').trim() || '[ville]'}}).map(t => typeof t === 'string' ? t : (t.v ?? t.p)).join(''); save(); keepScroll(render); return; }
