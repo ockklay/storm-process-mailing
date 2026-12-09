@@ -433,9 +433,19 @@ As for the commentary, here is one we have already written, in case you need it.
 Best regards,`},
 ];
 TPL.push(
-  {k:'mp_fr_sans', g:'Message process', label:'FR · sans commentaire', note:'{auteur} est ton prénom (réglé dans Compte), {responsable} celui de ton responsable (réglé dans Responsable).', vars:['salutation','auteur','lien','responsable'], def:`{salutation}
+  {k:'mp_mail', g:'Message process', label:'FR · mail au responsable (messages à envoyer)', note:'{destinataire} = ton responsable (option Responsable). {sujet} = le sujet de la news. {lien} = le lien du post FR. {messages} = le message LinkedIn ci-dessous. Les lignes entre ** ** sont en gras.', vars:['destinataire','sujet','lien','messages'], def:`Hello {destinataire},
 
-{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionné : {lien}
+J’espère que tu vas bien ?
+Le post LinkedIn concernant la news '{sujet}' est publié sur la page Stormshield : {lien}
+Je te joins ici les messages à envoyer via messagerie LinkedIn.
+
+---------------------------------
+**Voici les messages LinkedIn :**
+
+{messages}`},
+  {k:'mp_fr_sans', g:'Message process', label:'FR · plusieurs personnes (vous) · sans commentaire', note:'{auteur} est ton prénom (réglé dans Compte), {responsable} celui de ton responsable (réglé dans Responsable).', vars:['salutation','auteur','lien','responsable'], def:`{salutation}
+
+{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionnés : {lien}
 
 C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si vous les réalisez dans l’heure qui suit la publication, comme :
 - commenter,
@@ -444,9 +454,9 @@ C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieu
 - enregistrer
 
 Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.`},
-  {k:'mp_fr_avec', g:'Message process', label:'FR · avec commentaire', vars:['salutation','auteur','lien','commentaires','responsable'], def:`{salutation}
+  {k:'mp_fr_avec', g:'Message process', label:'FR · plusieurs personnes (vous) · avec commentaire', vars:['salutation','auteur','lien','commentaires','responsable'], def:`{salutation}
 
-{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionné : {lien}
+{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel vous êtes mentionnés : {lien}
 
 C'est à vous de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si vous les réalisez dans l’heure qui suit la publication, comme :
 - commenter,
@@ -458,6 +468,31 @@ Concernant le commentaire, en voici un déjà rédigé si besoin.
 {commentaires}
 
 Un grand merci ! N'hésitez pas si vous avez la moindre question à ce sujet.`},
+  {k:'mp_fr_sans_tu', g:'Message process', label:'FR · une personne (tu) · sans commentaire', vars:['salutation','auteur','lien','responsable'], def:`{salutation}
+
+{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel tu es mentionné : {lien}
+
+C'est à toi de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si tu les réalises dans l’heure qui suit la publication, comme :
+- commenter,
+- liker,
+- republier
+- enregistrer
+
+Un grand merci ! N'hésite pas si tu as la moindre question à ce sujet.`},
+  {k:'mp_fr_avec_tu', g:'Message process', label:'FR · une personne (tu) · avec commentaire', vars:['salutation','auteur','lien','commentaires','responsable'], def:`{salutation}
+
+{auteur}, notre Community Manager pour Stormshield, vient de publier un post LinkedIn dans lequel tu es mentionné : {lien}
+
+C'est à toi de jouer désormais pour augmenter la visibilité du post. Plusieurs actions rapides peuvent avoir un énorme impact, surtout si tu les réalises dans l’heure qui suit la publication, comme :
+- commenter,
+- liker,
+- republier
+- enregistrer
+
+Concernant le commentaire, en voici un déjà rédigé si besoin.
+{commentaires}
+
+Un grand merci ! N'hésite pas si tu as la moindre question à ce sujet.`},
   {k:'mp_en_sans', g:'Message process', label:'EN / DE / IT / ES / PL / NL · sans commentaire', vars:['salutation','auteur','lien','responsable'], def:`{salutation}
 
 {auteur}, our Community Manager for Stormshield, has just published a LinkedIn post in which you are mentioned: {lien}
@@ -632,7 +667,7 @@ const procFresh = () => ({langs:['fr'], by:{fr:procLang()}});
 const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : st.D.proc;
 const procOf = (id, S = PSTORE()) => (S.by[id] ||= procLang());
 const mpT = id => { const q = procOf(id, st.D.mproc ||= procFresh()), P = q.people.filter(p => !p.hide), fr = id === 'fr', withCom = q.com && q.people.some(p => !p.hide && (p.com||'').trim());
-  return fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans'), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.D.mproc.auteur || st.S.me || '', 'ton prénom'), ...((st.D.mproc.resp || '').trim() ? {responsable: {v: st.D.mproc.resp.trim()}} : {}), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)}); };
+  return fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans') + (fr && P.length === 1 ? '_tu' : ''), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.D.mproc.auteur || st.S.me || '', 'ton prénom'), ...((st.D.mproc.resp || '').trim() ? {responsable: {v: st.D.mproc.resp.trim()}} : {}), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)}); };
 const RH_SUBJECT = 'Post RH LinkedIn Stormshield - Like, comment & save';
 const APPROCHES = [
   {id:'equipe', name:'Approche Équipe', manager:false, group:(...a) => rhGroupBody('rh_equipe', ...a)},
@@ -736,8 +771,11 @@ function mails(){
   if (a.manager) out.push({key:'rhc', tab:'rh', T:a.mgr(st.S.c, st.D.rh.cCom, st.D.rh.link), to:st.S.c.email||'', subj:st.S.subj.rhc ?? RH_SUBJECT, def:RH_SUBJECT, ro:true});
   for (const pl of PROC.filter(x => st.D.proc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.proc);
     out.push({key:'proc_'+pl.id, tab:'process', T:pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link), to:q.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj['proc_'+pl.id] ?? PROC_SUBJECT(pl.code), def:PROC_SUBJECT(pl.code), ro:true}); }
+  if (st.D.mproc) for (const pl of PROC.filter(x => st.D.mproc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.mproc), k = 'mp_' + pl.id, sj = pl.id === 'fr' ? MP_SUBJ : MP_SUBJ.replace('Stormshield', 'Stormshield ' + pl.code);
+    out.push({key:k, tab:'msgprocess', T:fill('mp_mail', {destinataire:{v:(st.D.mproc.resp || '').trim() || boss()}, sujet:f(st.D.mproc.sujet, 'sujet de la news'), lien:f(q.link, 'lien du post LinkedIn ' + pl.code), messages:mpT(pl.id)}), to:st.S.to[k] ?? (st.S.cc || ''), subj:st.S.subj[k] ?? sj, def:sj, nocc:true}); }
   return out;
 }
+const MP_SUBJ = 'Post LinkedIn Stormshield - messages à envoyer';
 
 /* ====== RENDU ====== */
 function winHTML(m, title){
@@ -745,7 +783,7 @@ function winHTML(m, title){
     ${title ? `<div class="wt">${title}<span class="wst" id="ws-${m.key}"></span></div>` : ''}
     <div class="hd">
       <label><span>À</span>${m.ro ? `<div class="ro" data-to="${m.key}"></div>` : `<input type="text" inputmode="email" data-k="to" data-id="${m.key}" value="${esc(m.to)}" placeholder="adresse@exemple.com, autre@exemple.com" autocomplete="off">`}</label>
-      <label><span>Cc</span><input type="text" inputmode="email" data-k="cc" value="${esc(st.S.cc||'')}" placeholder="adresse de ton responsable (gardée pour tous les mails)" autocomplete="off"></label>
+      ${m.nocc ? `<label><span>Cc</span><input type="text" inputmode="email" data-k="ccx" data-id="${m.key}" value="${esc((st.S.ccx || {})[m.key] || '')}" placeholder="personne en copie (facultatif)" autocomplete="off"></label>` : `<label><span>Cc</span><input type="text" inputmode="email" data-k="cc" value="${esc(st.S.cc||'')}" placeholder="adresse de ton responsable (gardée pour tous les mails)" autocomplete="off"></label>`}
       <label><span>Objet</span><input type="text" data-k="subj" data-id="${m.subjKey || m.key}" value="${esc(m.subj)}"></label>
     </div>
     <div class="body" id="pv-${m.key}"></div>
@@ -809,7 +847,8 @@ function renderProc(isMsg){
     <div class="desk"><aside class="opts">
       ${isMsg ? `<div class="grp"><h3>Signature</h3><p class="hint">Remplacent {auteur} et {responsable} dans les messages. Vide = ton prénom (Compte) et ton responsable (Responsable).</p>
         <div class="two-col"><div><label class="lab" for="mpauteur">Auteur</label><input type="text" id="mpauteur" data-k="mpauteur" value="${esc(pr.auteur || '')}" placeholder="${esc((st.S.me || '').trim() || 'Ton prénom')}" autocomplete="off"></div>
-        <div><label class="lab" for="mpresp">Responsable</label><input type="text" id="mpresp" data-k="mpresp" value="${esc(pr.resp || '')}" placeholder="${esc(boss())}" autocomplete="off"></div></div></div>` : ''}
+        <div><label class="lab" for="mpresp">Responsable</label><input type="text" id="mpresp" data-k="mpresp" value="${esc(pr.resp || '')}" placeholder="${esc(boss())}" autocomplete="off"></div></div>
+        <label class="lab" for="mpsujet" style="margin-top:10px">Sujet de la news</label><input type="text" id="mpsujet" data-k="mpsujet" value="${esc(pr.sujet || '')}" placeholder="Ex. : nouvelle certification ANSSI" autocomplete="off"></div>` : ''}
       <div class="grp"><h3>Langues du post</h3><p class="hint">Coche une ou plusieurs langues : un ${isMsg ? 'message' : 'mail'} par langue.</p>
         <div class="seg five" role="group" aria-label="Langues">${PROC.map(x => `<button data-lang="${x.id}" aria-pressed="${pr.langs.includes(x.id)}"><b>${x.code}</b><small>${esc(x.short || x.name)}</small></button>`).join('')}</div></div>
       ${L.map(pl => { const q = procOf(pl.id); return `<div class="grp" id="m-proc_${pl.id}">
@@ -829,8 +868,8 @@ function renderProc(isMsg){
         <button class="add" data-act="qadd" data-l="${pl.id}">+ Ajouter un collaborateur</button>
         ${isMsg ? '' : `<div class="status" id="stt-proc_${pl.id}"></div>`}</div>`; }).join('')}
     </aside><div class="wall${L.length===1?' one':L.length>4?' many':''}">${L.map((pl,i) => { const tt = `<span class="code">${pl.code}</span>${esc(pl.name)} · ${procOf(pl.id).com ? 'avec commentaire' : 'sans commentaire'}`;
-      return isMsg ? `<div class="win"><div class="wt">${tt}</div><div class="body" id="pv-mp-${pl.id}"></div><div class="acts"><button class="btn main" data-act="mpcopy" data-l="${pl.id}">Copier le message</button></div></div>` : winHTML(M[i], tt); }).join('')}</div></div>
-    ${isMsg ? '<p class="note">« Copier le message » copie le texte : colle-le dans LinkedIn avec ⌘V.</p>' : ''}`;
+      return isMsg ? winHTML(mails().find(m => m.key === 'mp_' + pl.id), tt + ' · mail au responsable') : isMsg ? `<div class="win"><div class="wt">${tt}</div><div class="body" id="pv-mp-${pl.id}"></div><div class="acts"><button class="btn main" data-act="mpcopy" data-l="${pl.id}">Copier le message</button></div></div>` : winHTML(M[i], tt); }).join('')}</div></div>
+    ${isMsg ? '<p class="note">Un mail par langue, envoyé au responsable avec le message LinkedIn dedans : « Ouvrir dans Mail » puis ⌘V.</p>' : ''}`;
 }
 function renderBoss(){
   return `<div class="strip"><h2>Responsable</h2></div>
@@ -1043,6 +1082,8 @@ const mrhTo = N => ROTA().filter((_, i) => N === 1 || i !== N - 2);
 const mrhLink = N => N === 1 ? f(mrhOf(1).link, 'lien du post LinkedIn') : '';
 const mrhSTxt = n => getVar('rhc', n);
 const mrhMedia = R => R.media || (R.appr === 'gif' ? 'gif' : 'pdf');
+const rhMailOf = (name, cOnly) => { const i = ROTA().indexOf(name), m = cOnly ? '' : ((st.S.rotamail || [])[i] || '').trim(); if (m) return m; const c = (st.S.contacts || []).find(c => (c.first || '').trim().toLowerCase() === String(name).trim().toLowerCase()); return (c && c.email) || ''; };
+const mrhRcpt = N => N === 1 ? {to: (st.S.cc || '').trim(), cc: ''} : {to: rhMailOf(mrhPub(N)), cc: [...mrhTo(N).filter(p => ROTA().includes(p)).map(p => rhMailOf(p)), (st.S.cc || '').trim()].filter(Boolean).join(', ')};
 const mrhSubj = N => N === 1 ? (st.S.subj.mrh1 ?? MRH_SUBJ1) : (st.S.subj.mrh ?? MRH_SUBJ).replace(/\{semaine\}/gi, mrhPub(N).toUpperCase());
 const MRH_APPR = [['equipe','Équipe'],['junior','Offres Junior'],['gif','Gif'],['senior','Senior']];
 function mrhGroupT(N){ const R = mrhOf(N), P = mrhTo(N);
@@ -1134,8 +1175,8 @@ function renderMsgRH(){
         ${[0,1,2].map(i => `<label class="lab" for="rota${i}" style="margin-top:6px">RH ${i + 1}</label><input type="text" id="rota${i}" data-k="rota" data-i="${i}" value="${esc((st.S.rota || [])[i] || '')}" placeholder="${esc(['William','Alaix','Gauthier'][i])}" autocomplete="off">`).join('')}</div>
     </aside><div class="wall one">
       <div class="win"><div class="wt">Mail à ${esc(S)}</div>
-        <div class="hd" style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)"><span>Objet</span><div class="ro" id="pv-mrh-s" style="flex:1">${esc(mrhSubj(N))}</div><button class="btn ghost sm" data-act="mrhsubj">Copier</button></div>
-        <div class="body" id="pv-mrh"></div><div class="acts"><button class="btn main" data-act="mrhcopy">Copier le mail</button><button class="btn" data-act="mrhsubj">Copier l’objet</button></div></div>
+        <div class="hd"><label><span>À</span><div class="ro" id="mrh-to"></div></label><label><span>Cc</span><div class="ro" id="mrh-cc"></div></label><label><span>Objet</span><div class="ro" id="pv-mrh-s">${esc(mrhSubj(N))}</div></label></div>
+        <div class="body" id="pv-mrh"></div><div class="acts"><a class="btn main" id="mt-mrh" target="_blank" rel="noopener" data-act="mrhcopy">Ouvrir dans Mail <small style="font-weight:500;opacity:.85">+ copie</small></a></div></div>
     </div></div>
     <p class="note">« Copier le mail » copie tout le texte (gras compris) : colle-le dans Mail avec ⌘V${N === 1 ? '' : ' et joins le ' + med.toUpperCase()}. Les textes se modifient dans Options › Textes messages › Messages RH &amp; recrutement.</p>`;
 }
@@ -1221,14 +1262,16 @@ function refresh(){
     { const x = document.querySelector('textarea[data-k=mrhmgrcom]'); if (x && document.activeElement !== x && !(R.man || {}).__mgr) x.value = R.mgrCom || ''; }
     document.querySelectorAll('[data-mrhpv]').forEach(x => { x.hidden = x.dataset.mrhpv === PV; x.setAttribute('aria-pressed', (R.villes || {})[x.dataset.id] === x.dataset.mrhpv); });
     document.querySelectorAll('[data-mrhville]').forEach(x => x.setAttribute('aria-pressed', mrhVille(R) === (x.dataset.mrhville === '-' ? '' : x.dataset.mrhville))); }
-  if (/^msgrh/.test(view())) { const N = mrhWeek(), g = document.getElementById('pv-mrh'), o = document.getElementById('pv-mrh-s'); if (g) g.innerHTML = toHTML(mrhMailT(N)); if (o) o.textContent = mrhSubj(N); }
+  if (/^msgrh/.test(view())) { const N = mrhWeek(), g = document.getElementById('pv-mrh'), o = document.getElementById('pv-mrh-s'); if (g) g.innerHTML = toHTML(mrhMailT(N)); if (o) o.textContent = mrhSubj(N);
+    const a = document.getElementById('mt-mrh'); if (a) { const r = mrhRcpt(N); a.href = mailto(r.to, mrhSubj(N), '', r.cc);
+      for (const [id, v, ph] of [['mrh-to', r.to, N === 1 ? 'Ajoute l’adresse de ton responsable (Options > Responsable)' : 'Ajoute ' + mrhPub(N) + ' dans le carnet d’adresses'], ['mrh-cc', r.cc, N === 1 ? 'Personne' : 'Ajoute les RH dans le carnet d’adresses']]) { const el = document.getElementById(id); el.textContent = v || ph; el.style.color = v ? '' : 'var(--mute)'; } } }
   if (st.D.mproc) for (const id of st.D.mproc.langs) { const pv = document.getElementById('pv-mp-' + id); if (pv) pv.innerHTML = toHTML(mpT(id)); }
   { const pt = document.getElementById('pv-team'); if (pt) pt.innerHTML = toHTML(teamT()); }
   for (const w of ['a','b']) { const pm = document.getElementById('pv-msg-' + w); if (pm) pm.innerHTML = toHTML(msgT(w)); }
   for (const m of mails()){
     const pv = document.getElementById('pv-'+m.key); if (!pv) continue;
     pv.innerHTML = toHTML(m.T);
-    document.getElementById('mt-'+m.key).href = mailto(m.to, m.subj, '', st.S.cc);
+    document.getElementById('mt-'+m.key).href = mailto(m.to, m.subj, '', m.nocc ? ((st.S.ccx || {})[m.key] || '') : emails(st.S.cc).filter(x => !emails(m.to).includes(x)).join(', '));
     const ro = document.querySelector(`[data-to="${m.key}"]`);
     if (ro) { ro.textContent = m.to || 'Ajoute les adresses à gauche'; ro.style.color = m.to ? '' : 'var(--mute)'; }
     const s = document.getElementById('stt-'+m.key), miss = missing(m.T);
@@ -1302,6 +1345,7 @@ app.addEventListener('input', e => {
     st.D.veille[id][j] = t.value;
   }
   else if (k === 'to') st.S.to[id] = t.value;
+  else if (k === 'ccx') (st.S.ccx ||= {})[id] = t.value;
   else if (k === 'bossname') st.S.boss = t.value;
   else if (k === 'me') st.S.me = t.value;
   else if (k === 'mlink') st.D.msg.link = t.value;
@@ -1335,6 +1379,7 @@ app.addEventListener('input', e => {
   else if (k === 'plink') procOf(t.dataset.l).link = t.value;
   else if (k === 'mpauteur') PSTORE().auteur = t.value;
   else if (k === 'mpresp') PSTORE().resp = t.value;
+  else if (k === 'mpsujet') PSTORE().sujet = t.value;
   else if (k === 'mrhlink') mrhOf(1).link = t.value;
   else if (k === 'mrhpost') mrhOf(mrhWeek()).post = t.value;
   else if (k === 'mrhposte') mrhOf(mrhWeek()).poste = t.value;
@@ -1346,6 +1391,7 @@ app.addEventListener('input', e => {
   else if (k === 'mrhmgr') { const c = pick(t.value); if (c) t.value = c.first || full(c); mrhOf(mrhWeek()).mgr = t.value; }
   else if (k === 'mrhmgrcom') { const R = mrhOf(mrhWeek()); R.mgrCom = t.value; (R.man ||= {}).__mgr = true; }
   else if (k === 'rota') { st.S.rota ||= ['', '', '']; st.S.rota[+t.dataset.i] = t.value; }
+  else if (k === 'rotamail') { st.S.rotamail ||= ['', '', '']; st.S.rotamail[+t.dataset.i] = t.value; }
   else if (k === 'qname') { const p = procOf(t.dataset.l).people.find(p => p.id === id), c = pick(t.value);
     if (c) { t.value = full(c); p.email = c.email || p.email; const em = t.parentElement.querySelector('[data-k=qmail]'); if (em) em.value = p.email; }
     p.name = t.value; }
@@ -1396,7 +1442,7 @@ app.addEventListener('click', e => {
   if (act === 'mrhg' || act === 'mrho') { const N = mrhWeek(); mrhOf(N).com[id] = mrhVarTxt(N, +b.dataset.i, act === 'mrhg' ? 'g' : 'o', +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhj' || act === 'mrhf') { const N = mrhWeek(); mrhOf(N).com[id] = getVar((act === 'mrhj' ? 'jun' : 'gif') + b.dataset.i, +b.dataset.n); save(); keepScroll(render); return; }
   if (act === 'mrhm') { const R = mrhOf(mrhWeek()); (R.var ||= {}).__mgr = 'M' + b.dataset.n; delete (R.man ||= {}).__mgr; save(); keepScroll(render); return; }
-  if (act === 'mrhcopy') { const N = mrhWeek(), T = mrhMailT(N); const jd = mrhLog(N); copyRich(T, missing(T) ? 'Mail copié (noté au calendrier), mais il reste des [cases] à remplir' : 'Mail copié et noté au calendrier du ' + jd); return; }
+  if (act === 'mrhcopy') { const N = mrhWeek(), T = mrhMailT(N); const jd = mrhLog(N); copyRich(T, missing(T) ? 'Mail ouvert et noté au calendrier, mais il reste des [cases] à remplir : colle avec ⌘V' : 'Mail ouvert : colle avec ⌘V. Noté au calendrier du ' + jd); return; }
   if (act === 'mrhsubj') { copy(mrhSubj(mrhWeek()), 'Objet'); return; }
   if (act === 'newmrh') { const N = mrhWeek(), prev = JSON.stringify(mrhOf(N)); const o = mrhOf(N); st.D.mrh[N] = {appr:o.appr, resp:o.resp, media:o.media, charge:o.charge, link:'', post:'', poste:'', techno:'', ville:'', com:{}, mgr:'', mgrCom:''}; save(); render(); toast('Post vidé', () => { st.D.mrh[N] = JSON.parse(prev); save(); render(); }); return; }
   if (act === 'tvar') { const i = +b.dataset.i, n = +b.dataset.n, it = st.D.team.items[i]; it.var = n; it.com = getTV(i, n); save(); keepScroll(render); return; }
