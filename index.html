@@ -666,8 +666,10 @@ const procLang = (com = true) => ({com, link:'', people:[newP()]});
 const procFresh = () => ({langs:['fr'], by:{fr:procLang()}});
 const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : st.D.proc;
 const procOf = (id, S = PSTORE()) => (S.by[id] ||= procLang());
+const mpPlur = (on, T) => on ? T.map(t => typeof t === 'string' ? t.replace('Concernant le commentaire, en voici un déjà rédigé si besoin.', 'Concernant les commentaires, en voici quelques-uns déjà rédigés si besoin.').replace('As for the commentary, here is one we have already written, in case you need it.', 'As for the comments, here are some we have already written, in case you need them.') : t) : T;
 const mpT = id => { const q = procOf(id, st.D.mproc ||= procFresh()), P = q.people.filter(p => !p.hide), fr = id === 'fr', withCom = q.com && q.people.some(p => !p.hide && (p.com||'').trim());
-  return fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans') + (fr && P.length === 1 ? '_tu' : ''), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.D.mproc.auteur || st.S.me || '', 'ton prénom'), ...((st.D.mproc.resp || '').trim() ? {responsable: {v: st.D.mproc.resp.trim()}} : {}), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)}); };
+  const plur = withCom && P.filter(p => (p.com || '').trim()).length > 1;
+  return mpPlur(plur, fill('mp_' + (fr ? 'fr' : 'en') + (withCom ? '_avec' : '_sans') + (fr && P.length === 1 ? '_tu' : ''), {salutation: greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), auteur: f(st.D.mproc.auteur || st.S.me || '', 'ton prénom'), ...((st.D.mproc.resp || '').trim() ? {responsable: {v: st.D.mproc.resp.trim()}} : {}), lien: f(q.link, fr ? 'lien LinkedIn' : 'LinkedIn link'), commentaires: comLines(P)})); };
 const RH_SUBJECT = 'Post RH LinkedIn Stormshield - Like, comment & save';
 const APPROCHES = [
   {id:'equipe', name:'Approche Équipe', manager:false, group:(...a) => rhGroupBody('rh_equipe', ...a)},
@@ -770,7 +772,7 @@ function mails(){
   out.push({key:'rh', tab:'rh', T:a.group(st.S.people.filter(p => !(st.D.rh.hide||{})[p.id]), st.D.rh.com, st.D.rh.link), to:st.S.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj.rh ?? RH_SUBJECT, def:RH_SUBJECT, ro:true});
   if (a.manager) out.push({key:'rhc', tab:'rh', T:a.mgr(st.S.c, st.D.rh.cCom, st.D.rh.link), to:st.S.c.email||'', subj:st.S.subj.rhc ?? RH_SUBJECT, def:RH_SUBJECT, ro:true});
   for (const pl of PROC.filter(x => st.D.proc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.proc);
-    out.push({key:'proc_'+pl.id, tab:'process', T:pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link), to:q.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj['proc_'+pl.id] ?? PROC_SUBJECT(pl.code), def:PROC_SUBJECT(pl.code), ro:true}); }
+    out.push({key:'proc_'+pl.id, tab:'process', T:mpPlur(q.com && q.people.filter(p => !p.hide && (p.com||'').trim()).length > 1, pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link)), to:q.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj['proc_'+pl.id] ?? PROC_SUBJECT(pl.code), def:PROC_SUBJECT(pl.code), ro:true}); }
   if (st.D.mproc) for (const pl of PROC.filter(x => st.D.mproc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.mproc), k = 'mp_' + pl.id, sj = pl.id === 'fr' ? MP_SUBJ : MP_SUBJ.replace('Stormshield', 'Stormshield ' + pl.code);
     out.push({key:k, tab:'msgprocess', T:fill('mp_mail', {destinataire:{v:(st.D.mproc.resp || '').trim() || boss()}, sujet:f(st.D.mproc.sujet, 'sujet de la news'), lien:f(q.link, 'lien du post LinkedIn ' + pl.code), messages:mpT(pl.id)}), to:st.S.to[k] ?? (st.S.cc || ''), subj:st.S.subj[k] ?? sj, def:sj, nocc:true}); }
   return out;
