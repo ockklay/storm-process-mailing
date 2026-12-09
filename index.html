@@ -148,6 +148,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 .calpanel .lab{margin:6px 0 3px}.calpanel .btn{min-height:38px;padding:6px 12px;font-size:14px}
 .calpanel .calm{margin:12px 0 4px}
 .callist{margin-top:12px}.callist summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px;display:flex;align-items:center}
+.sugw{position:relative}.sugbox{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--card, #fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(17,23,53,.18);padding:6px;display:grid;gap:2px}.sugbox[hidden]{display:none}.sugbox button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;font-size:15px;display:flex;justify-content:space-between;gap:10px}.sugbox button small{color:var(--mute);font-size:13px}.sugbox button:hover,.sugbox button.on{background:var(--soft)}
 .calrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
 .calg{gap:2px;margin:2px 0 6px}.calg .h{font-size:10px;padding:0}.calg button{min-height:34px;font-size:12px;padding:3px 1px;border-radius:6px}.calg .dots i{width:7px;height:7px}
 .calnav button{width:30px;height:30px}.calnav b{font-size:15px}
@@ -263,6 +264,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
       <a href="#veille" data-tab="veille"><b>Boost mention</b></a>
       <a href="#rh" data-tab="rh"><b>RH Mercredi</b></a>
       <a href="#process" data-tab="process"><b>Boost post</b></a>
+      <a href="#collab" data-tab="collab"><b>Boost collab</b></a>
     </div>
     <button class="optbtn" id="msgbtn" aria-expanded="false" aria-controls="msgsub"><b>Messages</b><span>À copier et envoyer toi-même</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="msgsub" hidden>
@@ -433,6 +435,42 @@ As for the commentary, here is one we have already written, in case you need it.
 Best regards,`},
 ];
 TPL.push(
+  {k:'collab_fr', g:'Boost collab', label:'FR et NL · mail à la personne qui publie', note:'{thematique} = la thématique du post. {mentions} = la phrase sur les mentions, retirée quand le post n’en a pas. {media_associe} = « le visuel associé », « le PDF associé » ou « la vidéo associée ». {media_ajoute} = « le visuel doit également être ajouté » (ou PDF, vidéo). {publication} = « Idéalement, le post peut être publié [date tapée] sans problème. » {post} = le texte du post. Les lignes entre ** ** sont en gras.', vars:['salutation','responsable','thematique','mentions','media_associe','media_ajoute','publication','post'], def:`{salutation}
+
+J’espère que vous allez bien ?
+Je travaille avec {responsable} comme Community Manager pour Stormshield. Nous avons rédigé avec {responsable} un post LinkedIn que vous pouvez publier sur votre compte LinkedIn en mode collaboratif avec Stormshield, à propos de {thematique}.
+
+Je vous joins ci-dessous le post et {media_associe}, ainsi qu'une mini vidéo explicative si vous n’avez jamais posté en collaboratif. {mentions}Pour plus de facilité, {media_ajoute} avant de copier-coller le texte du post. 😊
+{publication}
+
+{etoiles}
+**Voici le post et {media_associe} :**
+
+{post}
+
+{etoiles}
+
+Un grand merci ! Nous sommes à disposition avec {responsable} si vous avez besoin d'aide pour votre publication ou si vous avez la moindre question à ce sujet.
+
+Bien à vous,`},
+  {k:'collab_en', g:'Boost collab', label:'EN / DE / IT / ES / PL · mail to the person who publishes', note:'{thematique} = the post topic. {mentions} = the sentence about mentions, removed when the post has none. {media} = visual, PDF or video. {publication} = “Ideally, the post can be published [typed date].” {post} = the post text. Lines between ** ** are bold.', vars:['salutation','responsable','thematique','mentions','media','publication','post'], def:`{salutation}
+
+I hope you’re fine?
+I work with {responsable} as a Community Manager at Stormshield. We’ve written a LinkedIn post that you can publish on your LinkedIn account in collaborative mode with Stormshield, about {thematique}.
+
+Below you will find the post and the associated {media}, as well as a short explainer video in case you have never posted collaboratively before. {mentions}To make things easier, the {media} should also be added before copy-pasting the text of the post. 😊
+{publication}
+
+{etoiles}
+**Here is the post and the associated {media}:**
+
+{post}
+
+{etoiles}
+
+Many thanks! {responsable} and I are available if you need help with your post or if you have any questions about this.
+
+Best regards,`},
   {k:'mp_mail', g:'Message process', label:'FR · mail au responsable (messages à envoyer)', note:'{destinataire} = ton responsable (option Responsable). {sujet} = le sujet de la news. {lien} = le lien du post FR. {messages} = le message LinkedIn ci-dessous. Les lignes entre ** ** sont en gras.', vars:['destinataire','sujet','lien','messages'], def:`Hello {destinataire},
 
 J’espère que tu vas bien ?
@@ -658,13 +696,32 @@ const PROC = [
   {id:'it', code:'IT', name:'Italie', vis:'Sélection pays : Italie', build:procEN},
   {id:'es', code:'ES', name:'Espagne', short:'ES & PT', vis:'Sélection pays : Espagne & Portugal', build:procEN},
   {id:'pl', code:'PL', name:'Pologne', vis:'Sélection pays : Pologne', build:procEN},
-  {id:'nl', code:'NL', name:'Pays-Bas', vis:'Sélection pays : Pays-Bas', build:procEN},
+  {id:'nl', code:'NL', name:'Pays-Bas', vis:'Sélection pays : Pays-Bas', build:procFR},
 ];
 const PROC_SUBJECT = code => `Post ${code} LinkedIn Stormshield - Comment, like, & share`;
 const newP = () => ({id:uid(), name:'', email:'', com:''});
 const procLang = (com = true) => ({com, link:'', people:[newP()]});
 const procFresh = () => ({langs:['fr'], by:{fr:procLang()}});
-const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : st.D.proc;
+const dateEN = src => { let t = String(src || '').trim().toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').replace(/[.!]+$/, ''); if (!t) return '';
+  const FIX = {"quand vous voulez":'whenever suits you',"quand vous le souhaitez":'whenever suits you',"quand vous pouvez":'whenever you can',"dès que possible":'as soon as possible',"des que possible":'as soon as possible',"aujourd'hui":'today',"demain":'tomorrow',"après-demain":'the day after tomorrow',"cette semaine":'this week',"la semaine prochaine":'next week',"en début de semaine prochaine":'early next week',"en fin de semaine":'at the end of the week',"ce matin":'this morning',"cet après-midi":'this afternoon',"ce soir":'this evening',"demain matin":'tomorrow morning',"demain après-midi":'tomorrow afternoon',"demain soir":'tomorrow evening',"ce week-end":'this weekend',"le mois prochain":'next month'};
+  if (FIX[t]) return FIX[t];
+  const MO = {janvier:'January',février:'February',fevrier:'February',mars:'March',avril:'April',mai:'May',juin:'June',juillet:'July',août:'August',aout:'August',septembre:'September',octobre:'October',novembre:'November',décembre:'December',decembre:'December'};
+  const JO = {lundi:'Monday',mardi:'Tuesday',mercredi:'Wednesday',jeudi:'Thursday',vendredi:'Friday',samedi:'Saturday',dimanche:'Sunday'};
+  const PA = {matin:'morning','après-midi':'afternoon','apres-midi':'afternoon',soir:'evening'};
+  const PRE = [["à partir du ",'from '],["a partir du ",'from '],["dès le ",'from '],["des le ",'from '],["avant le ",'before '],["après le ",'after '],["apres le ",'after '],["d'ici le ",'by '],["jusqu'au ",'until '],["au plus tard le ",'by '],["le ",'on '],["ce ",'this '],["",'on ']];
+  for (const [fr, en] of PRE) { if (!t.startsWith(fr)) continue; const r = t.slice(fr.length);
+    const m = r.match(/^(?:(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) ?)?(?:(\d{1,2})(?:er)? (janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)(?: (\d{4}))?)?(?: (?:au |en )?(matin|après-midi|apres-midi|soir))?$/);
+    if (!m || (!m[1] && !m[2])) continue;
+    const day = m[1] ? JO[m[1]] : '', date = m[2] ? MO[m[3]] + ' ' + (+m[2]) + (m[4] ? ', ' + m[4] : '') : '', part = m[5] ? PA[m[5]] : '';
+    if (!date) return (en === 'on ' || en === 'this ' ? en : en) + day + (part ? ' ' + part : '');
+    return en + (day ? day + ', ' : '') + date + (part ? ' in the ' + part : ''); }
+  return null; };
+const WHEN_SUG = ['demain matin', 'cet après-midi', 'quand vous voulez', 'la semaine prochaine', 'dès que possible'];
+function whenSug(show){ const box = document.getElementById('cwhen-sug'), inp = document.getElementById('cwhen'); if (!box || !inp) return;
+  const q = inp.value.trim().toLowerCase(), L = WHEN_SUG.filter(o => !q || (o.includes(q) && o !== q));
+  box.innerHTML = L.map(o => `<button type="button" role="option" data-when="${esc(o)}">${esc(o)}<small>${esc(dateEN(o) || '')}</small></button>`).join(''); box.hidden = !show || !L.length; }
+const collabFresh = (o = {}) => ({langs:o.langs ? [...o.langs] : ['fr'], by:Object.fromEntries((o.langs || ['fr']).map(l => [l, procLang(false)])), media:o.media || 'visuel', date:'', men:o.men, free:o.free});
+const PSTORE = () => view() === 'msgprocess' ? (st.D.mproc ||= procFresh()) : view() === 'collab' ? (st.D.collab ||= collabFresh()) : st.D.proc;
 const procOf = (id, S = PSTORE()) => (S.by[id] ||= procLang());
 const mpPlur = (on, T) => on ? T.map(t => typeof t === 'string' ? t.replace('Concernant le commentaire, en voici un déjà rédigé si besoin.', 'Concernant les commentaires, en voici quelques-uns déjà rédigés si besoin.').replace('As for the commentary, here is one we have already written, in case you need it.', 'As for the comments, here are some we have already written, in case you need them.') : t) : T;
 const mpT = id => { const q = procOf(id, st.D.mproc ||= procFresh()), P = q.people.filter(p => !p.hide), fr = id === 'fr', withCom = q.com && q.people.some(p => !p.hide && (p.com||'').trim());
@@ -773,11 +830,14 @@ function mails(){
   if (a.manager) out.push({key:'rhc', tab:'rh', T:a.mgr(st.S.c, st.D.rh.cCom, st.D.rh.link), to:st.S.c.email||'', subj:st.S.subj.rhc ?? RH_SUBJECT, def:RH_SUBJECT, ro:true});
   for (const pl of PROC.filter(x => st.D.proc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.proc);
     out.push({key:'proc_'+pl.id, tab:'process', T:mpPlur(q.com && q.people.filter(p => !p.hide && (p.com||'').trim()).length > 1, pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link)), to:q.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj['proc_'+pl.id] ?? PROC_SUBJECT(pl.code), def:PROC_SUBJECT(pl.code), ro:true}); }
+  if (st.D.collab) for (const pl of PROC.filter(x => st.D.collab.langs.includes(x.id))) { const c = st.D.collab, q = procOf(pl.id, c), fr = pl.id === 'fr' || pl.id === 'nl', P = q.people.filter(p => !p.hide), k = 'collab_' + pl.id, sj = fr ? COLLAB_SUBJ : COLLAB_SUBJ_EN;
+    const dt = c.date ? new Date(c.date + 'T12:00:00') : null, date = dt && !isNaN(dt) ? {v: fr ? 'le ' + dt.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'on ' + dt.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})} : {p: fr ? 'date de publication' : 'publication date'};
+    out.push({key:k, tab:'collab', T:fill(fr ? 'collab_fr' : 'collab_en', {publication:fr ? ['Idéalement, le post peut être publié ', f(c.when, 'date de publication'), ' sans problème.'] : ['Ideally, the post can be published ', f(dateEN(c.when) || c.when, 'publication date'), '.'], etoiles:{s:'*'.repeat(26)}, thematique:f(c.theme, fr ? 'thématique du post' : 'post topic'), mentions:c.men === false ? '' : fr ? 'Attention aux mentions dans le post, il faut bien les ajouter. ' : 'Please pay attention to the mentions in the post: they need to be added. ', salutation:greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), media:c.media === 'pdf' ? 'PDF' : c.media === 'video' ? 'video' : 'visual', media_associe:c.media === 'pdf' ? 'le PDF associé' : c.media === 'video' ? 'la vidéo associée' : 'le visuel associé', media_ajoute:c.media === 'pdf' ? 'le PDF doit également être ajouté' : c.media === 'video' ? 'la vidéo doit également être ajoutée' : 'le visuel doit également être ajouté', date, post:f(q.post, fr ? 'texte du post LinkedIn à publier' : 'LinkedIn post text to publish')}), to:q.people.map(p => p.email).filter(Boolean).join(', '), subj:st.S.subj[k] ?? sj, def:sj, ro:true}); }
   if (st.D.mproc) for (const pl of PROC.filter(x => st.D.mproc.langs.includes(x.id))) { const q = procOf(pl.id, st.D.mproc), k = 'mp_' + pl.id, sj = pl.id === 'fr' ? MP_SUBJ : MP_SUBJ.replace('Stormshield', 'Stormshield ' + pl.code);
     out.push({key:k, tab:'msgprocess', T:fill('mp_mail', {destinataire:{v:(st.D.mproc.resp || '').trim() || boss()}, sujet:f(st.D.mproc.sujet, 'sujet de la news'), lien:f(q.link, 'lien du post LinkedIn ' + pl.code), messages:mpT(pl.id)}), to:st.S.to[k] ?? (st.S.cc || ''), subj:st.S.subj[k] ?? sj, def:sj, nocc:true}); }
   return out;
 }
-const MP_SUBJ = 'Post LinkedIn Stormshield - messages à envoyer';
+const MP_SUBJ = 'Post LinkedIn Stormshield - messages à envoyer', COLLAB_SUBJ = 'Post LinkedIn collaboratif avec Stormshield - à publier', COLLAB_SUBJ_EN = 'Collaborative LinkedIn post with Stormshield - to publish';
 
 /* ====== RENDU ====== */
 function winHTML(m, title){
@@ -873,6 +933,34 @@ function renderProc(isMsg){
       return isMsg ? winHTML(mails().find(m => m.key === 'mp_' + pl.id), tt + ' · mail au responsable') : isMsg ? `<div class="win"><div class="wt">${tt}</div><div class="body" id="pv-mp-${pl.id}"></div><div class="acts"><button class="btn main" data-act="mpcopy" data-l="${pl.id}">Copier le message</button></div></div>` : winHTML(M[i], tt); }).join('')}</div></div>
     ${isMsg ? '<p class="note">Un mail par langue, envoyé au responsable avec le message LinkedIn dedans : « Ouvrir dans Mail » puis ⌘V.</p>' : ''}`;
 }
+function renderCollab(){
+  const pr = PSTORE(), L = PROC.filter(x => pr.langs.includes(x.id)), M = mails().filter(m => m.tab === 'collab');
+  return `<div class="strip"><h2>Boost collab</h2><button class="btn" data-act="newcollab">Nouveau post</button></div>
+    <div class="desk"><aside class="opts">
+      <div class="grp"><h3>Langues du post</h3><p class="hint">Coche une ou plusieurs langues : un mail par langue. FR et NL sont écrits en français, les autres en anglais.</p>
+        <div class="seg five" role="group" aria-label="Langues">${PROC.map(x => `<button data-lang="${x.id}" aria-pressed="${pr.langs.includes(x.id)}"><b>${x.code}</b><small>${esc(x.short || x.name)}</small></button>`).join('')}</div></div>
+      <div class="grp"><h3>Thématique du post</h3><input type="text" id="ctheme" data-k="ctheme" value="${esc(pr.theme || '')}" placeholder="Ex. : la certification ANSSI" aria-label="Thématique du post" autocomplete="off"><p class="hint" style="margin-top:8px">Reprise dans le mail : « … en mode collaboratif avec Stormshield, à propos de … ».</p></div>
+      <div class="grp"><h3>Mentions dans le post</h3><div class="seg two" role="group" aria-label="Mentions dans le post"><button data-cmen="1" aria-pressed="${pr.men !== false}">Avec mention</button><button data-cmen="0" aria-pressed="${pr.men === false}">Sans mention</button></div>
+        <p class="hint" style="margin-top:8px">Sans mention, la phrase « Attention aux mentions… » est retirée du mail.</p></div>
+      <div class="grp"><h3>Fichier associé</h3>
+        <div class="seg" role="group" aria-label="Fichier associé" style="grid-template-columns:repeat(3,1fr)"><button data-cmedia="pdf" aria-pressed="${pr.media === 'pdf'}">PDF</button><button data-cmedia="visuel" aria-pressed="${pr.media !== 'pdf' && pr.media !== 'video'}">Visuel</button><button data-cmedia="video" aria-pressed="${pr.media === 'video'}">Vidéo</button></div>
+        <p class="hint" style="margin-top:10px">Pense à joindre ${pr.media === 'pdf' ? 'le PDF' : pr.media === 'video' ? 'la vidéo' : 'le visuel'} et la mini vidéo explicative au mail.</p>
+        <label class="lab" for="cwhen" style="margin-top:10px">Date de publication</label><div class="sugw"><input type="text" id="cwhen" data-k="cwhen" value="${esc(pr.when || '')}" placeholder="le 20 décembre, quand vous voulez…" autocomplete="off" aria-autocomplete="list" aria-controls="cwhen-sug"><div class="sugbox" id="cwhen-sug" role="listbox" hidden></div></div>
+        <p class="hint" style="margin-top:8px">Écrit tel quel dans la phrase « Idéalement, le post peut être publié … sans problème. »${pr.langs.some(l => l !== 'fr' && l !== 'nl') ? ' En anglais : <b id="cwhen-en"></b>' : ''}</p></div>
+      ${L.map(pl => { const q = procOf(pl.id); return `<div class="grp" id="m-collab_${pl.id}">
+        <h3><span class="code">${pl.code}</span>${esc(pl.name)}</h3>
+        <label class="lab" for="cpost-${pl.id}">Post à publier en mode collaboratif avec Stormshield</label>
+        <textarea id="cpost-${pl.id}" data-k="cpost" data-l="${pl.id}" rows="8" placeholder="Texte du post LinkedIn ${pl.code}">${esc(q.post || '')}</textarea>
+        <p class="hint" style="margin-top:10px">Prénom Nom et adresse de chaque personne qui publie. Une seule personne : « ${pl.id === 'fr' || pl.id === 'nl' ? 'Bonjour' : 'Hi'} prénom ». Plusieurs : « ${pl.id === 'fr' || pl.id === 'nl' ? 'Bonjour à tous' : 'Hi all'} ».</p>
+        ${q.people.map((p, i) => `<div class="person">
+          <input type="text" list="dl-contacts" autocomplete="off" data-k="qname" data-l="${pl.id}" data-id="${p.id}" value="${esc(p.name)}" placeholder="Prénom Nom" aria-label="Nom ${pl.code} ${i + 1}">
+          <input class="em" type="email" data-k="qmail" data-l="${pl.id}" data-id="${p.id}" value="${esc(p.email)}" placeholder="adresse e-mail" aria-label="Adresse ${pl.code} ${i + 1}">
+          <button class="ic" data-act="qdel" data-l="${pl.id}" data-id="${p.id}" aria-label="Retirer">×</button>
+          <label class="named"><input type="checkbox" data-hide="proc" data-l="${pl.id}" data-id="${p.id}" ${p.hide ? '' : 'checked'}> Nommé dans le mail</label></div>`).join('')}
+        <button class="add" data-act="qadd" data-l="${pl.id}">+ Ajouter une personne</button>
+        <div class="status" id="stt-collab_${pl.id}"></div></div>`; }).join('')}
+    </aside><div class="wall${L.length === 1 ? ' one' : L.length > 4 ? ' many' : ''}">${L.map((pl, i) => winHTML(M[i], `<span class="code">${pl.code}</span>${esc(pl.name)}`)).join('')}</div></div>`;
+}
 function renderBoss(){
   return `<div class="strip"><h2>Responsable</h2></div>
   <div class="optpage">
@@ -902,7 +990,7 @@ function renderCarnet(){
 }
 function renderCats(){
   const HID = st.S.hidden || {};
-  const L = [['veille','Boost mention','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Boost post','Collaborateurs mentionnés, 7 langues'],['msgmanager','Recrutement teams','Message au manager + message à l’équipe RH'],['msgteam','Recrutement team RH','Bonjour à tous + 3 RH mentionnés'],['msgprocess','Boost post','Les messages du Boost post, à copier'],['msgrh','RH','Post du mercredi, roulement sur 4 semaines']];
+  const L = [['veille','Boost mention','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Boost post','Collaborateurs mentionnés, 7 langues'],['collab','Boost collab','Post à publier en collaboration avec Stormshield'],['msgmanager','Recrutement teams','Message au manager + message à l’équipe RH'],['msgteam','Recrutement team RH','Bonjour à tous + 3 RH mentionnés'],['msgprocess','Boost post','Les messages du Boost post, à copier'],['msgrh','RH','Post du mercredi, roulement sur 4 semaines']];
   return `<div class="strip"><h2>Présentation</h2></div>
   <div class="optpage"><section class="panel">
     <p class="hint">Masque une catégorie dont tu n’as plus besoin : elle disparaît du menu et de l’accueil. Tes textes et réglages sont gardés, tu peux la remettre à tout moment.</p>
@@ -1062,6 +1150,7 @@ const TXT_TABS = [
   {id:'veille', kind:'mail', label:'Boost mention', g:'Veille Matin'},
   {id:'rh', kind:'mail', label:'RH Mercredi', g:'RH Mercredi'},
   {id:'process', kind:'mail', label:'Boost post', g:'Mail process'},
+  {id:'collab', kind:'mail', label:'Boost collab', g:'Boost collab'},
   {id:'msgprocess', kind:'msg', label:'Boost post', g:'Message process'},
   {id:'msgrh', kind:'msg', label:'Messages RH & recrutement', g:'Message RH', rh:true}];
 const varBlock = (vid, lab, def, cur, vars) => { const mod = cur !== def;
@@ -1234,7 +1323,7 @@ function renderAccueil(){
       ${card('carnet', '☷', 'Mettre à jour mon carnet d’adresses', 'Ajouter, modifier ou importer des contacts', nc + ' contact' + (nc > 1 ? 's' : ''))}
       <div class="hcard"><i class="ic" aria-hidden="true">✐</i><b>Mettre à jour des textes</b><span>Objets, textes et variantes, par catégorie :</span><div class="hlinks"><a href="#textes">Textes mail</a><a href="#textesmsg">Textes messages</a></div></div>
     </div>
-    ${['veille','rh','process','msgmanager','msgteam','msgprocess','msgrh'].every(k => HID[k]) ? '<p class="me">Toutes les catégories sont masquées : remets-en une dans <a href="#categories">Options &gt; Présentation</a>.</p>' : ''}
+    ${['veille','rh','process','collab','msgmanager','msgteam','msgprocess','msgrh'].every(k => HID[k]) ? '<p class="me">Toutes les catégories sont masquées : remets-en une dans <a href="#categories">Options &gt; Présentation</a>.</p>' : ''}
     ${name ? '' : '<p class="me">Pour que je te salue par ton prénom, ajoute-le dans <a href="#compte">Compte</a>.</p>'}
   </div>`;
 }
@@ -1268,6 +1357,7 @@ function refresh(){
     const a = document.getElementById('mt-mrh'); if (a) { const r = mrhRcpt(N); a.href = mailto(r.to, mrhSubj(N), '', r.cc);
       for (const [id, v, ph] of [['mrh-to', r.to, N === 1 ? 'Ajoute l’adresse de ton responsable (Options > Responsable)' : 'Ajoute ' + mrhPub(N) + ' dans le carnet d’adresses'], ['mrh-cc', r.cc, N === 1 ? 'Personne' : 'Ajoute les RH dans le carnet d’adresses']]) { const el = document.getElementById(id); el.textContent = v || ph; el.style.color = v ? '' : 'var(--mute)'; } } }
   if (st.D.mproc) for (const id of st.D.mproc.langs) { const pv = document.getElementById('pv-mp-' + id); if (pv) pv.innerHTML = toHTML(mpT(id)); }
+  { const ce = document.getElementById('cwhen-en'); if (ce && st.D.collab) { const w = (st.D.collab.when || '').trim(), e = dateEN(w); ce.textContent = !w ? '…' : e ? '« ' + e + ' »' : '« ' + w + ' » (pas reconnue, écris-la en anglais)'; } }
   { const pt = document.getElementById('pv-team'); if (pt) pt.innerHTML = toHTML(teamT()); }
   for (const w of ['a','b']) { const pm = document.getElementById('pv-msg-' + w); if (pm) pm.innerHTML = toHTML(msgT(w)); }
   for (const m of mails()){
@@ -1293,7 +1383,7 @@ function refresh(){
   if (ch) ch.innerHTML = VON().map(v => { const n = linksOf(v.id).length, s = st.D.sent[v.id];
     return `<button class="chip${s?' sent':''}" data-jump="${v.id}">${v.code} <b>${s?'✓':n}</b></button>`; }).join('');
 }
-function view(){ const h = location.hash.slice(1); if (/^msgrh[1-4]?$/.test(h)) return (st.S.hidden||{}).msgrh ? 'accueil' : h === 'msgrh' ? 'msgrh' + (st.S.mrhLast || 1) : h; return ['veille','rh','process','msgmanager','msgteam','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+function view(){ const h = location.hash.slice(1); if (/^msgrh[1-4]?$/.test(h)) return (st.S.hidden||{}).msgrh ? 'accueil' : h === 'msgrh' ? 'msgrh' + (st.S.mrhLast || 1) : h; return ['veille','rh','process','collab','msgmanager','msgteam','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
 const full = c => [c.first, c.last].filter(Boolean).join(' ').trim();
 const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
   return (st.S.contacts||[]).find(c => full(c).toLowerCase() === x || (c.first + ' ' + c.last + ' · ' + c.email).toLowerCase() === x) || null; };
@@ -1306,7 +1396,7 @@ function render(){
   const sv = ['responsable','carnet','textes','textesmsg','categories'].includes(view());
   if (sv) setOpt(true);
   $('#optbtn').classList.toggle('cur', sv);
-  const HID = st.S.hidden || {}, MC = [['veille','Boost mention'],['rh','RH'],['process','Boost post']];
+  const HID = st.S.hidden || {}, MC = [['veille','Boost mention'],['rh','RH'],['process','Boost post'],['collab','Boost collab']];
   MC.forEach(([id]) => { const a = document.querySelector('#mailsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
   { const g = ['msgmanager','msgteam','msgprocess'].includes(view()) || /^msgrh/.test(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
@@ -1316,7 +1406,7 @@ function render(){
     document.querySelectorAll('#msgsub [data-tab^=msgrh]').forEach(a => { a.hidden = !!HID.msgrh || !RHO.open; if (/^msgrh\d/.test(a.dataset.tab)) { const k = +a.dataset.tab.slice(5); a.querySelector('b').innerHTML = (k === 1 ? 'Stormshield' : 'Publié par ' + esc(mrhPub(k))); } });
     { const a = document.querySelector('#msgsub [data-tab=msgrh]'); if (a) { if (/^msgrh/.test(view())) a.setAttribute('aria-current', 'page'); } }
     const hm = !!(HID.msgmanager && HID.msgteam && HID.msgprocess && HID.msgrh); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
-  const mv = ['veille','rh','process'].includes(view());
+  const mv = ['veille','rh','process','collab'].includes(view());
   if (mv) setMails(true);
   $('#mailbtn').classList.toggle('cur', mv);
   fillDL();
@@ -1326,7 +1416,7 @@ function render(){
   });
   const rhTab = document.querySelector('[data-tab=rh]');
   rhTab.querySelector('b').innerHTML = 'RH Mercredi' + (new Date().getDay() === 3 ? ' <small>aujourd’hui</small>' : '');
-  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes('mail') : v === 'textesmsg' ? renderTextes('msg') : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : v === 'msgprocess' ? renderProc(true) : /^msgrh/.test(v) ? renderMsgRH() : renderVeille();
+  $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'collab' ? renderCollab() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes('mail') : v === 'textesmsg' ? renderTextes('msg') : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : v === 'msgprocess' ? renderProc(true) : /^msgrh/.test(v) ? renderMsgRH() : renderVeille();
   const strip = app.querySelector('.strip');
   if (strip && NAV.stack.length) strip.insertAdjacentHTML('afterbegin', '<button class="btn back" data-act="back" aria-label="Retour à l’écran précédent">‹ Retour</button>');
   refresh();
@@ -1379,6 +1469,10 @@ app.addEventListener('input', e => {
   else if (k === 'cmail') st.S.c.email = t.value;
   else if (k === 'ccom') st.D.rh.cCom = t.value;
   else if (k === 'plink') procOf(t.dataset.l).link = t.value;
+  else if (k === 'cpost') procOf(t.dataset.l).post = t.value;
+  else if (k === 'cdate') PSTORE().date = t.value;
+  else if (k === 'ctheme') PSTORE().theme = t.value;
+  else if (k === 'cwhen') PSTORE().when = t.value;
   else if (k === 'mpauteur') PSTORE().auteur = t.value;
   else if (k === 'mpresp') PSTORE().resp = t.value;
   else if (k === 'mpsujet') PSTORE().sujet = t.value;
@@ -1472,6 +1566,9 @@ app.addEventListener('click', e => {
     if (Ls.includes(x)) { if (Ls.length === 1) { toast('Garde au moins une langue'); return; } Ls.splice(Ls.indexOf(x), 1); } else { Ls.push(x); procOf(x); }
     save(); render(); return; }
   if (b.dataset.com) { procOf(b.dataset.l).com = b.dataset.com === '1'; save(); render(); return; }
+  if (b.dataset.cfree) { PSTORE().free = b.dataset.cfree === '1'; save(); render(); return; }
+  if (b.dataset.cmen) { PSTORE().men = b.dataset.cmen === '1'; save(); render(); return; }
+  if (b.dataset.cmedia) { PSTORE().media = b.dataset.cmedia; save(); render(); return; }
   if (b.dataset.appr) { st.D.rh.appr = b.dataset.appr; save(); render(); return; }
   if (act === 'add') { st.D.veille[id].push(''); save(); render(); const L = app.querySelectorAll(`[data-k=link][data-id=${id}]`); L[L.length-1].focus(); }
   else if (act === 'del') { const L = st.D.veille[id]; L.splice(+b.dataset.j, 1); if (!L.length) L.push(''); save(); render(); }
@@ -1482,6 +1579,8 @@ app.addEventListener('click', e => {
     toast('Liens vidés, destinataires gardés', () => { st.D = JSON.parse(prev); save(); render(); }); }
   else if (act === 'qadd') { procOf(b.dataset.l).people.push(newP()); save(); render(); const P = app.querySelectorAll(`[data-k=qname][data-l=${b.dataset.l}]`); P[P.length-1].focus(); }
   else if (act === 'qdel') { const q = procOf(b.dataset.l); q.people = q.people.filter(p => p.id !== id); if (!q.people.length) q.people.push(newP()); save(); render(); }
+  else if (act === 'newcollab') { const o = PSTORE(), prev = JSON.stringify(o); st.D.collab = collabFresh(o); Object.keys(st.D.sent).filter(k => k.startsWith('collab_')).forEach(k => delete st.D.sent[k]); save(); render();
+    toast('Post vidé', () => { st.D.collab = JSON.parse(prev); save(); render(); }); }
   else if (act === 'newproc') { const key = view() === 'msgprocess' ? 'mproc' : 'proc', o = PSTORE(), prev = JSON.stringify(o);
     st.D[key] = {auteur:o.auteur, resp:o.resp, langs:[...o.langs], by:Object.fromEntries(o.langs.map(l => [l, procLang(o.by[l]?.com !== false)]))}; if (key === 'proc') Object.keys(st.D.sent).filter(k => k.startsWith('proc_')).forEach(k => delete st.D.sent[k]); save(); render();
     toast('Post vidé', () => { st.D[key] = JSON.parse(prev); save(); render(); }); }
@@ -1595,6 +1694,12 @@ $('#calpanel').addEventListener('click', e => { const b = e.target.closest('butt
   else return;
   renderCal(); const P2 = $('#calpanel .calbd'); if (P2) P2.scrollTop = y; const LI = $('#callkin'); if (LI && b.dataset.callk) LI.focus(); });
 
+app.addEventListener('focusin', e => { if (e.target.id === 'cwhen') whenSug(true); });
+app.addEventListener('input', e => { if (e.target.id === 'cwhen') whenSug(true); });
+app.addEventListener('focusout', e => { if (e.target.id === 'cwhen') setTimeout(() => whenSug(false), 150); });
+app.addEventListener('keydown', e => { if (e.target.id === 'cwhen' && e.key === 'Escape') whenSug(false); });
+app.addEventListener('mousedown', e => { const o = e.target.closest('[data-when]'); if (!o) return; e.preventDefault();
+  const inp = document.getElementById('cwhen'); inp.value = o.dataset.when; PSTORE().when = o.dataset.when; save(); refresh(); whenSug(false); });
 function setMails(open){ $('#mailbtn').setAttribute('aria-expanded', open); $('#mailsub').hidden = !open; }
 $('#mailbtn').addEventListener('click', () => setMails($('#mailsub').hidden));
 addEventListener('hashchange', render);
