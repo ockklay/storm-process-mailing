@@ -1655,7 +1655,7 @@ function renderCal(){
   let mo = '', rows = '';
   L.forEach(e => { const m = fd(e.date, {month:'long', year:'numeric'}); if (m !== mo) { mo = m; rows += `<div class="calm">${esc(m)}</div>`; }
     rows += `<div class="cali"><div class="d">${fd(e.date, {day:'numeric'})} ${fd(e.date, {month:'short'})}<small>${fd(e.date, {weekday:'short'})}</small></div><div class="w"><b><i style="background:${calCol(e.pub)}"></i>${esc(e.pub)}<button type="button" class="callk${e.link ? ' on' : ''}" data-callk="${esc(e.id)}" aria-label="${e.link ? 'Modifier' : 'Ajouter'} le lien du post" title="${e.link ? 'Modifier' : 'Ajouter'} le lien du post"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button></b><span>Approche ${esc((CAL_APPR.find(a => a[0] === e.appr) || ['', e.appr])[1])}${e.ville ? ' · ' + esc(e.ville) : ''}</span>${e.offre ? `<i>${esc(e.offre)}</i>` : ''}${CALF.lk === e.id ? `<div class="callkf"><input type="url" id="callkin" data-id="${esc(e.id)}" inputmode="url" value="${esc(e.link || '')}" placeholder="Colle le lien LinkedIn du post" autocomplete="off"><button type="button" class="btn main" data-callksave="${esc(e.id)}">OK</button></div>` : e.link ? `<a class="callka" href="${esc(e.short || e.link)}" target="_blank" rel="noopener" title="${esc(e.link)}">${esc((e.short || '').replace(/^https?:\/\//, '') || 'Voir le post')} ↗</a>` : ''}</div><button data-caldel="${esc(e.id)}" aria-label="Supprimer le post du ${fd(e.date, {day:'numeric', month:'long'})}" title="Supprimer">✕</button></div>`; });
-  $('#calpanel').innerHTML = `<div class="calhd"><h2 id="calttl">Calendrier des posts RH</h2><button class="btn" data-calpdf title="Télécharger l’historique (calendrier + liste) en PDF">PDF</button><button class="btn" data-calclose aria-label="Fermer">✕</button></div>
+  $('#calpanel').innerHTML = `<div class="calhd"><h2 id="calttl">Calendrier des posts RH</h2>${calPerSel()}<button class="btn" data-calpdf title="Télécharger l’historique (calendrier + liste) en PDF">PDF</button><button class="btn" data-calclose aria-label="Fermer">✕</button></div>
   <div class="calbd">
     ${calHTML}
     <div class="calm">Ajouter un post</div>
@@ -1670,8 +1670,13 @@ function renderCal(){
     <details class="callist"${CALF.open ? ' open' : ''}><summary>Liste des posts (${L.length})</summary>${rows || '<p class="hint" style="margin-top:8px">Aucun post noté pour l’instant.</p>'}</details>
   </div>`;
 }
+const calPerLab = v => v.startsWith('y:') ? 'Année ' + v.slice(2) : v.startsWith('m:') ? (s => s[0].toUpperCase() + s.slice(1))(new Date(v.slice(2) + '-01T12:00:00').toLocaleDateString('fr-FR', {month:'long', year:'numeric'})) : 'Tout l’historique';
+function calPerSel(){ const C = st.S.cal || [], Y = [...new Set(C.map(e => e.date.slice(0, 4)))].sort().reverse(), M = [...new Set(C.map(e => e.date.slice(0, 7)))].sort().reverse();
+  const opts = ['', ...Y.map(y => 'y:' + y), ...M.map(m => 'm:' + m)]; if (!opts.includes(st.calPer || '')) st.calPer = '';
+  return `<select id="calper" aria-label="Période du PDF" title="Période du PDF" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;background:transparent;color:inherit">${opts.map(v => `<option value="${v}"${v === (st.calPer || '') ? ' selected' : ''}>${esc(calPerLab(v))}</option>`).join('')}</select>`; }
 function calPDF(){
-  const L = (st.S.cal || []).slice().sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
+  const per = st.calPer || '', pk = per.slice(2);
+  const L = (st.S.cal || []).filter(e => !per || e.date.startsWith(pk)).sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
   if (!L.length) { toast('Aucun post à exporter'); return; }
   const pubs = ['Stormshield', ...ROTA()], HEX = {Stormshield:'#3159c2'}; ROTA().forEach((p, i) => HEX[p] = ['#7b70b3','#9fb3ef','#1d2552'][i]);
   const col = p => HEX[p] || '#888', pad = n => String(n).padStart(2, '0'), fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
@@ -1682,16 +1687,16 @@ function calPDF(){
     let g = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="h">${d}</div>`).join('');
     for (let k = 0; k < Math.ceil((s0 + nd) / 7) * 7; k++) { const d = k - s0 + 1; if (d < 1 || d > nd) { g += '<div class="e"></div>'; continue; }
       const iso = `${ym}-${pad(d)}`, X = E.filter(e => e.date === iso); g += `<div class="c${new Date(y, m - 1, d).getDay() === 3 ? ' w' : ''}">${d}<span>${X.map(e => `<i style="background:${col(e.pub)}"></i>`).join('')}</span></div>`; }
-    return `<section><h2>${fd(ym + '-01', {month:'long', year:'numeric'})}</h2><div class="mo"><div class="g">${g}</div><table><tr><th>Date</th><th>Qui a publié</th><th>Approche</th><th>Offre(s)</th><th>Commentaires</th><th>Lien du post</th></tr>${E.map(e => `<tr><td>${fd(e.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><i style="background:${col(e.pub)}"></i>${esc(e.pub)}</td><td>${esc(apN(e.appr))}</td><td>${esc(e.offre || '')}</td><td>${e.com ? Object.entries(e.com).map(([p, c]) => esc(p) + ' ' + c).join(', ') + (e.mgr ? ', manager ' + e.mgr : '') : ''}</td><td>${e.link ? `<a href="${esc(e.short || e.link)}">${esc((e.short || '').replace(/^https?:\/\//, '') || 'Voir le post')}</a>` : '<span class="no">à ajouter</span>'}</td></tr>`).join('')}</table></div></section>`; }).join('');
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Historique des posts RH</title><style>
+    return `<section><h2>${fd(ym + '-01', {month:'long', year:'numeric'})}</h2><div class="mo"><div class="g">${g}</div><table><tr><th>Date</th><th>Qui a publié</th><th>Approche</th><th>Offre(s)</th><th>Lien du post</th></tr>${E.map(e => `<tr><td>${fd(e.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><i style="background:${col(e.pub)}"></i>${esc(e.pub)}</td><td>${esc(apN(e.appr))}</td><td>${esc(e.offre || '')}</td><td>${e.link ? `<a href="${esc(e.short || e.link)}">${esc((e.short || '').replace(/^https?:\/\//, '') || 'Voir le post')}</a>` : '<span class="no">à ajouter</span>'}</td></tr>`).join('')}</table></div></section>`; }).join('');
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Historique des posts RH${per ? ' · ' + esc(calPerLab(per)) : ''}</title><style>
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:13px/1.45 Roboto,system-ui,sans-serif;color:#111735;margin:24px}
   h1{font-size:22px;margin:0 0 2px;color:#1d2552}.sub{color:#5e6286;margin:0 0 12px}h2{font-size:15px;text-transform:capitalize;color:#7b70b3;margin:0 0 8px}
   i{width:9px;height:9px;border-radius:50%;display:inline-block}.leg{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px}.leg span{display:flex;align-items:center;gap:6px}
-  section{break-inside:avoid;margin:0 0 20px;padding-top:12px;border-top:1px solid #e3e2f1}.mo{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  section{break-inside:avoid;margin:0 0 20px;padding-top:12px;border-top:1px solid #e3e2f1}.mo{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
   .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.g .h{font-size:9px;font-weight:700;color:#5e6286;text-align:center;text-transform:uppercase}
   .g .c{background:#efedfb;border-radius:4px;min-height:28px;text-align:center;font-size:11px;padding-top:2px}.g .c.w{background:#e3e8fb}.g .c span{display:flex;gap:2px;justify-content:center;margin-top:2px}.g .c i{width:7px;height:7px}
-  table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#5e6286;border-bottom:1px solid #e3e2f1;padding:4px 6px}td{padding:5px 6px;border-bottom:1px solid #f0eff7;vertical-align:top}td i{margin-right:6px}td a{color:#3159c2;font-size:10.5px;word-break:break-all;text-decoration:none}td .no{color:#b0aecb;font-size:11px}
-  @page{margin:14mm}</style></head><body><h1>Historique des posts RH</h1><p class="sub">${L.length} posts, du ${fd(L[0].date, {day:'numeric', month:'long', year:'numeric'})} au ${fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'})} · exporté le ${new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'})}</p><div class="leg">${leg}</div>${body}</body></html>`;
+  table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#5e6286;border-bottom:1px solid #e3e2f1;padding:6px 5px}td{padding:7px 5px;border-bottom:1px solid #f0eff7;vertical-align:top;font-size:12.5px}td:nth-child(-n+3),th,td .no{white-space:nowrap}td i{margin-right:7px;width:10px;height:10px}td a{color:#3159c2;font-size:12px;word-break:break-all;text-decoration:none}td .no{color:#b0aecb;font-size:12px}
+  @page{margin:14mm}</style></head><body><h1>Historique des posts RH${per ? ' · ' + esc(calPerLab(per)) : ''}</h1><p class="sub">${L.length} post${L.length > 1 ? 's' : ''}, du ${fd(L[0].date, {day:'numeric', month:'long', year:'numeric'})} au ${fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'})}</p><div class="leg">${leg}</div>${body}</body></html>`;
   let fr = document.getElementById('calprint'); if (fr) fr.remove();
   fr = document.createElement('iframe'); fr.id = 'calprint'; fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
   const dch = fr.contentWindow.document; dch.open(); dch.write(html); dch.close();
@@ -1719,7 +1724,7 @@ $('#calpanel').addEventListener('change', e => { if (e.target.id === 'caldate') 
 $('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') { CALF.date = e.target.value; const d = new Date(e.target.value + 'T12:00:00'); if (!isNaN(d)) { CALM.y = d.getFullYear(); CALM.m = d.getMonth(); } } if (e.target.id === 'caloffre') CALF.offre = e.target.value; });
 $('#calpanel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0;
   if (b.hasAttribute('data-calclose')) return calOpen(false);
-  if (b.hasAttribute('data-calpdf')) return calPDF();
+  if (b.hasAttribute('data-calpdf')) { const s = document.getElementById('calper'); st.calPer = s ? s.value : ''; return calPDF(); }
   if (b.dataset.calmv) { CALM.m += +b.dataset.calmv; if (CALM.m < 0) { CALM.m = 11; CALM.y--; } if (CALM.m > 11) { CALM.m = 0; CALM.y++; } }
   else if (b.dataset.calday) CALF.date = b.dataset.calday;
   else if (b.dataset.calpub) CALF.pub = b.dataset.calpub;
