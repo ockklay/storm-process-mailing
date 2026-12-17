@@ -77,6 +77,8 @@ input:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 
 .body mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .body .ph{background:var(--ph);color:var(--phink);border-radius:4px;padding:0 3px;font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;border-top:1px solid var(--line);align-items:center}
+.drop{margin:12px 18px 0;border:2px dashed var(--line);border-radius:12px;padding:12px 14px;text-align:center;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer}.drop small{display:block;font-weight:400;font-size:12px;margin-top:2px}.drop.over{border-color:var(--blue);background:var(--card);color:var(--ink)}
+.attl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 18px 0}.opts .drop{margin:10px 0 0}.opts .attl{margin:8px 0 0}.attl:empty{display:none}.attc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;max-width:100%}.attc b{font-size:11px;color:var(--blue)}.attc small{color:var(--mute)}.attc button{border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--mute);min-width:28px;min-height:28px}
 .acts .sentbox{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute);min-height:44px;cursor:pointer}
 .acts input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:18px}
@@ -839,6 +841,57 @@ function mails(){
 }
 const MP_SUBJ = 'Post LinkedIn Stormshield - messages à envoyer', COLLAB_SUBJ = 'Post LinkedIn collaboratif avec Stormshield - à publier', COLLAB_SUBJ_EN = 'Collaborative LinkedIn post with Stormshield - to publish';
 
+/* ====== FICHIERS JOINTS (en mémoire seulement, jamais enregistrés ni envoyés sur un serveur) ====== */
+const ATT = {};
+const attSize = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko';
+const attIco = t => /^image\/gif/.test(t) ? 'GIF' : /^image\//.test(t) ? 'Visuel' : /pdf/.test(t) ? 'PDF' : /^video\//.test(t) ? 'Vidéo' : 'Fichier';
+const attList = k => (ATT[k] || []).map(a => `<span class="attc"><b>${attIco(a.type)}</b>${esc(a.name)} <small>${attSize(a.size)}</small><button type="button" data-attdel="${k}" data-i="${a.id}" aria-label="Retirer ${esc(a.name)}">×</button></span>`).join('');
+const ATT_OK = k => /^mrh/.test(k) ? {re: /^(application\/pdf|image\/gif)$/, lab: 'le PDF ou le GIF', acc: 'application/pdf,image/gif', no: 'seuls les PDF et les GIF sont acceptés ici'} : {re: /^(application\/pdf|image\/(png|jpe?g|webp))$/, lab: 'le PDF ou le visuel', acc: 'application/pdf,image/png,image/jpeg,image/webp', no: 'seuls les PDF et les visuels (PNG, JPG) sont acceptés ici'};
+const attZone = k => `<div class="drop" data-drop="${k}" role="button" tabindex="0" aria-label="Ajouter des fichiers au mail">Glisse ici ${ATT_OK(k).lab} <small>ou clique pour choisir. Les fichiers restent sur cet appareil et sont effacés dès le mail créé.</small><input type="file" multiple hidden accept="${ATT_OK(k).acc}"></div>
+  <div class="attl" id="att-${k}">${attList(k)}</div>`;
+const attBtn = k => `<button class="btn main" data-eml="${k}" id="eml-${k}"${(ATT[k] || []).length ? '' : ' hidden'}>Créer le mail avec les fichiers</button>`;
+function attShow(k){ const l = document.getElementById('att-' + k), b = document.getElementById('eml-' + k); if (l) l.innerHTML = attList(k); if (b) b.hidden = !(ATT[k] || []).length; }
+function attAdd(k, files){ const L = (ATT[k] ||= []);
+  [...files].forEach(f => { if (!ATT_OK(k).re.test(f.type)) { toast(f.name + ' : ' + ATT_OK(k).no); return; }
+    const r = new FileReader(); r.onload = () => { L.push({id: Math.random().toString(36).slice(2), name: f.name, type: f.type, size: f.size, b64: String(r.result).split(',')[1]}); attShow(k); }; r.readAsDataURL(f); }); }
+const b64u = s => btoa(unescape(encodeURIComponent(s)));
+const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
+const hdrEnc = s => /^[\x20-\x7e]*$/.test(s) ? s : '=?UTF-8?B?' + b64u(s) + '?=';
+const fnEnc = s => "UTF-8''" + encodeURIComponent(s);
+function attEml(k){
+  let to, cc, subj, T;
+  if (/^mrh\d$/.test(k)) { const N = +k.slice(3), r = mrhRcpt(N); to = r.to; cc = r.cc; subj = mrhSubj(N); T = mrhMailT(N); }
+  else { const m = mails().find(x => x.key === k); if (!m) return; to = m.to; cc = m.nocc ? ((st.S.ccx || {})[k] || '') : emails(st.S.cc).filter(x => !emails(m.to).includes(x)).join(', '); subj = m.subj; T = m.T; }
+  const F = ATT[k] || [], IM = F.filter(a => /^image\//.test(a.type)), AT = F.filter(a => !/^image\//.test(a.type)), id = Date.now().toString(36);
+  IM.forEach((a, i) => a.cid = 'img' + i + '.' + id + '@storm');
+  const post = ((/^mrh\d$/.test(k) ? mrhOf(+k.slice(3)).post : /^collab_/.test(k) && st.D.collab ? procOf(k.slice(7), st.D.collab).post : '') || '').trim();
+  const pi = post ? T.findIndex(t => t && typeof t === 'object' && typeof t.v === 'string' && t.v.trim() === post) : -1;
+  const imgs = IM.map(a => `<br><img src="cid:${a.cid}" alt="${esc(a.name)}" style="max-width:600px;height:auto">`).join('') + (IM.length && pi >= 0 ? '<br>' : '');
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + (pi >= 0 ? toRich(T.slice(0, pi + 1)) + imgs + toRich(T.slice(pi + 1)) : toRich(T) + imgs) + '</body></html>';
+  const B = ['m' + id, 'r' + id, 'a' + id], L = [];
+  L.push('MIME-Version: 1.0', 'X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: ' + emails(to).join(', '), ...(emails(cc).length ? ['Cc: ' + emails(cc).join(', ')] : []), 'Subject: ' + hdrEnc(subj),
+    `Content-Type: multipart/mixed; boundary="${B[0]}"`, '', `--${B[0]}`, `Content-Type: multipart/related; boundary="${B[1]}"`, '', `--${B[1]}`, `Content-Type: multipart/alternative; boundary="${B[2]}"`, '',
+    `--${B[2]}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(toText(T))),
+    `--${B[2]}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(html)), `--${B[2]}--`, '');
+  IM.forEach(a => L.push(`--${B[1]}`, `Content-Type: ${a.type}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-ID: <${a.cid}>`, `Content-Disposition: inline; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
+  L.push(`--${B[1]}--`, '');
+  AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${a.type}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
+  L.push(`--${B[0]}--`, '');
+  const url = URL.createObjectURL(new Blob([L.join('\r\n')], {type: 'message/rfc822'})), a = document.createElement('a');
+  a.href = url; a.download = (subj || 'mail').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]+/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.eml'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  delete ATT[k]; attShow(k);
+  if (/^mrh\d$/.test(k)) mrhLog(+k.slice(3)); else { st.D.sent[k] = true; save(); const c = app.querySelector(`[data-sent="${k}"]`); if (c) c.checked = true; }
+  toast(missing(T) ? 'Mail créé, mais il reste des [cases] à remplir. Fichiers effacés de l’appli' : 'Mail créé avec les fichiers : ouvre-le depuis tes téléchargements. Fichiers effacés de l’appli'); }
+document.addEventListener('dragover', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('over'); } else if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
+document.addEventListener('dragleave', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+document.addEventListener('drop', e => { const z = e.target.closest && e.target.closest('[data-drop]'); e.preventDefault(); if (!z) return; z.classList.remove('over'); attAdd(z.dataset.drop, e.dataTransfer.files); });
+document.addEventListener('click', e => { const t = e.target;
+  const d = t.closest('[data-attdel]'); if (d) { e.stopPropagation(); const k = d.dataset.attdel; ATT[k] = (ATT[k] || []).filter(a => a.id !== d.dataset.i); attShow(k); return; }
+  const m = t.closest('[data-eml]'); if (m) { e.stopPropagation(); attEml(m.dataset.eml); return; }
+  const z = t.closest('[data-drop]'); if (z && t.tagName !== 'INPUT') z.querySelector('input[type=file]').click(); }, true);
+document.addEventListener('keydown', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (z && (e.key === 'Enter' || e.key === ' ') && e.target === z) { e.preventDefault(); z.querySelector('input[type=file]').click(); } });
+document.addEventListener('change', e => { const t = e.target, z = t.closest && t.closest('[data-drop]'); if (z && t.type === 'file') { e.stopPropagation(); attAdd(z.dataset.drop, t.files); t.value = ''; } }, true);
+
 /* ====== RENDU ====== */
 function winHTML(m, title){
   return `<div class="win" id="w-${m.key}">
@@ -849,8 +902,9 @@ function winHTML(m, title){
       <label><span>Objet</span><input type="text" data-k="subj" data-id="${m.subjKey || m.key}" value="${esc(m.subj)}"></label>
     </div>
     <div class="body" id="pv-${m.key}"></div>
+    ${/^collab_/.test(m.key) ? attZone(m.key) : ''}
     <div class="acts">
-      <a class="btn main" id="mt-${m.key}" target="_blank" rel="noopener" data-open="${m.key}">Ouvrir dans Mail <small style="font-weight:500;opacity:.85">+ copie</small></a>
+      ${/^collab_/.test(m.key) ? attBtn(m.key) : ''}<a class="btn main" id="mt-${m.key}" target="_blank" rel="noopener" data-open="${m.key}">Ouvrir dans Mail <small style="font-weight:500;opacity:.85">+ copie</small></a>
       <button class="btn" data-copy="body" data-id="${m.key}" title="Copie le texte avec les mentions surlignées, à coller dans Mail">Recopier le texte</button>
       <label class="sentbox"><input type="checkbox" data-sent="${m.key}" ${st.D.sent[m.key]?'checked':''}> Envoyé</label>
     </div></div>`;
@@ -1274,7 +1328,7 @@ function renderMsgRH(){
         <textarea id="mrhpost" data-k="mrhpost" rows="9" style="min-height:190px" placeholder="Et vous si deveniez … chez @Stormshield ?" aria-label="Texte du post LinkedIn">${esc(R.post || '')}</textarea>
         <label class="lab" style="margin-top:8px">Fichier associé</label>
         <div class="seg" role="group" aria-label="Fichier associé" style="grid-template-columns:repeat(2,1fr)">${[['pdf','PDF'],['gif','GIF']].map(([id, n]) => `<button data-mrhmedia="${id}" aria-pressed="${id === med}">${n}</button>`).join('')}</div>
-        <p class="hint" style="margin-top:6px">Pense à joindre le ${med.toUpperCase()} au mail, sous le texte du post.</p></div>`}
+        ${attZone('mrh' + N)}<p class="hint" style="margin-top:8px">Glisse ici le ${med.toUpperCase()} : il sera joint au mail avec « Créer le mail avec les fichiers ».</p></div>`}
       ${senior ? `<div class="grp"><h3>Offre</h3>
         <label class="lab" for="mrhposte">Offre de … (variantes O et manager)</label>
         <input type="text" id="mrhposte" data-k="mrhposte" value="${esc(R.poste || '')}" placeholder="Key Account Manager Défense" autocomplete="off"></div>` : ''}
@@ -1301,7 +1355,7 @@ function renderMsgRH(){
     </aside><div class="wall one">
       <div class="win"><div class="wt">Mail à ${esc(S)}</div>
         <div class="hd"><label><span>À</span><div class="ro" id="mrh-to"></div></label><label><span>Cc</span><div class="ro" id="mrh-cc"></div></label><label><span>Objet</span><div class="ro" id="pv-mrh-s">${esc(mrhSubj(N))}</div></label></div>
-        <div class="body" id="pv-mrh"></div><div class="acts"><a class="btn main" id="mt-mrh" target="_blank" rel="noopener" data-act="mrhcopy">Ouvrir dans Mail <small style="font-weight:500;opacity:.85">+ copie</small></a></div></div>
+        <div class="body" id="pv-mrh"></div><div class="acts">${N > 1 ? attBtn('mrh' + N) : ''}<a class="btn main" id="mt-mrh" target="_blank" rel="noopener" data-act="mrhcopy">Ouvrir dans Mail <small style="font-weight:500;opacity:.85">+ copie</small></a></div></div>
     </div></div>
     <p class="note">« Copier le mail » copie tout le texte (gras compris) : colle-le dans Mail avec ⌘V${N === 1 ? '' : ' et joins le ' + med.toUpperCase()}. Les textes se modifient dans Options › Textes messages › Messages RH &amp; recrutement.</p>`;
 }
