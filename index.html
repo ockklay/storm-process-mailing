@@ -151,6 +151,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 .calpanel .calm{margin:12px 0 4px}
 .callist{margin-top:12px}.callist summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px;display:flex;align-items:center}
 .sugw{position:relative}.sugbox{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--card, #fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(17,23,53,.18);padding:6px;display:grid;gap:2px}.sugbox[hidden]{display:none}.sugbox button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;font-size:15px;display:flex;justify-content:space-between;gap:10px}.sugbox button small{color:var(--mute);font-size:13px}.sugbox button:hover,.sugbox button.on{background:var(--soft)}
+.calpanel .ccalseg{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .calrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
 .calg{gap:2px;margin:2px 0 6px}.calg .h{font-size:10px;padding:0}.calg button{min-height:34px;font-size:12px;padding:3px 1px;border-radius:6px}.calg .dots i{width:7px;height:7px}
 .calnav button{width:30px;height:30px}.calnav b{font-size:15px}
@@ -266,7 +267,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
       <a href="#veille" data-tab="veille"><b>Boost mention</b></a>
       <a href="#rh" data-tab="rh"><b>RH Mercredi</b></a>
       <a href="#process" data-tab="process"><b>Boost post</b></a>
-      <a href="#collab" data-tab="collab"><b>Boost collab</b></a>
+      <div class="mrhrow" id="ccalrow"><a href="#collab" data-tab="collab"><b>Boost collab</b></a><button class="calbtn" id="ccalbtn" type="button" aria-expanded="false" aria-controls="calpanel" aria-label="Calendrier des posts Boost collab" title="Calendrier des posts Boost collab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
     </div>
     <button class="optbtn" id="msgbtn" aria-expanded="false" aria-controls="msgsub"><b>Messages</b><span>À copier et envoyer toi-même</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="msgsub" hidden>
@@ -757,6 +758,7 @@ const norm = () => { const p = st.D.proc;
   if (!st.D.msg || !st.D.msg.a || !st.D.msg.a.items) st.D.msg = MSG_FRESH();
   if (!st.D.team) st.D.team = TEAM_FRESH();
   if (!Array.isArray(st.S.cal)) st.S.cal = [];
+  if (!Array.isArray(st.S.ccal)) st.S.ccal = [];
   if (st.D.msg.accroche == null) Object.assign(st.D.msg, {accroche:'mettre les mains dans le code', poste:'', auteur:''});
 };
 norm();
@@ -1487,6 +1489,7 @@ function render(){
   $('#optbtn').classList.toggle('cur', sv);
   const HID = st.S.hidden || {}, MC = [['veille','Boost mention'],['rh','RH'],['process','Boost post'],['collab','Boost collab']];
   MC.forEach(([id]) => { const a = document.querySelector('#mailsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
+  { const r = $('#ccalrow'); if (r) r.hidden = !!HID.collab; }
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
   { const g = ['msgmanager','msgteam','msgprocess'].includes(view()) || /^msgrh/.test(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
     ['msgmanager','msgteam','msgprocess'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
@@ -1688,12 +1691,16 @@ $('#rhbtn').addEventListener('click', () => { RHO.open = !RHO.open; RHO.v = view
 function setMsgs(open){ $('#msgbtn').setAttribute('aria-expanded', open); $('#msgsub').hidden = !open; }
 $('#msgbtn').addEventListener('click', () => setMsgs($('#msgsub').hidden));
 const CAL_APPR = [['equipe','Équipe'],['junior','Offres Junior'],['gif','Gif'],['senior','Senior']];
-const CALF = {date:'', pub:'', appr:'', offre:''};
+const CALF = {date:'', pub:'', appr:'', offre:'', cpub:'', sujet:'', lang:'FR'};
+let CALK = 'rh';
+const calArr = () => CALK === 'collab' ? (st.S.ccal = st.S.ccal || []) : (st.S.cal = st.S.cal || []);
+const CLANG = ['FR','EN','IT','ES','DE','NL','PL'], CLHEX = {FR:'#3159c2', EN:'#7b70b3', IT:'#1d2552', ES:'#9fb3ef', DE:'#5a4fa0', NL:'#c9c1f0', PL:'#8b95c2'};
+const ccalCol = l => CLHEX[l] || '#888';
 const CALM = {y:0, m:0};
 const calCol = p => p === 'Stormshield' ? 'var(--cal0)' : ['var(--cal1)','var(--cal2)','var(--cal3)'][ROTA().indexOf(p)] || 'var(--mute)';
 const isoD = t => new Date(t).toISOString().slice(0, 10);
 function calReset(){ const N = mrhWeek(), R = mrhOf(N), t = new Date(); CALM.y = t.getFullYear(); CALM.m = t.getMonth(); Object.assign(CALF, {date: isoD(wedOf(new Date())), pub: mrhPub(N), appr: R.appr || 'equipe', offre: R.appr === 'senior' ? (R.poste || '') : ''}); }
-function renderCal(){
+function renderCal(){ if (CALK === 'collab') return renderCCal();
   const L = (st.S.cal || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
   const pubs = ['Stormshield', ...ROTA()], fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
   const last = pubs.map(p => { const e = L.find(x => x.pub === p); return `<div><b>${esc(p)}</b>${e ? fd(e.date, {day:'numeric', month:'short', year:'numeric'}) : 'jamais'}</div>`; }).join('');
@@ -1723,25 +1730,53 @@ function renderCal(){
     <details class="callist"${CALF.open ? ' open' : ''}><summary>Liste des posts (${L.length})</summary>${rows || '<p class="hint" style="margin-top:8px">Aucun post noté pour l’instant.</p>'}</details>
   </div>`;
 }
+function renderCCal(){
+  const L = calArr().slice().sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t), fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
+  const pad = n => String(n).padStart(2, '0'), byD = {}; L.forEach(e => (byD[e.date] = byD[e.date] || []).push(e));
+  const f1 = new Date(CALM.y, CALM.m, 1), st0 = (f1.getDay() + 6) % 7, nd = new Date(CALM.y, CALM.m + 1, 0).getDate(), tdy = isoD(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
+  let cells = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="h">${d}</div>`).join('');
+  for (let k = 0; k < Math.ceil((st0 + nd) / 7) * 7; k++) { const dt = new Date(CALM.y, CALM.m, k - st0 + 1), iso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`, E = byD[iso] || [];
+    cells += `<button type="button" data-calday="${iso}" class="${dt.getMonth() !== CALM.m ? 'o ' : ''}${iso === tdy ? 'td ' : ''}${iso === CALF.date ? 'sel' : ''}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'})}${E.length ? ' : ' + E.map(e => e.pub + ' (' + e.lang + ')').join(', ') : ''}" title="${esc(E.map(e => e.pub + ' · ' + e.lang + (e.sujet ? ' · ' + e.sujet : '')).join('\n'))}">${dt.getDate()}<span class="dots">${E.map(e => `<i style="background:${ccalCol(e.lang)}"></i>`).join('')}</span></button>`; }
+  const leg = CLANG.map(l => { const n = L.filter(e => e.lang === l).length, e = L.find(x => x.lang === l); return `<span title="${e ? 'Dernier post : ' + fd(e.date, {day:'numeric', month:'long', year:'numeric'}) : 'Aucun post'}"><i style="background:${ccalCol(l)}"></i>${l}<em>${n} · ${e ? fd(e.date, {day:'numeric', month:'short'}) : '—'}</em></span>`; }).join('');
+  const names = [...new Set(L.map(e => e.pub).filter(Boolean))];
+  let mo = '', rows = '';
+  L.forEach(e => { const m = fd(e.date, {month:'long', year:'numeric'}); if (m !== mo) { mo = m; rows += `<div class="calm">${esc(m)}</div>`; }
+    rows += `<div class="cali"><div class="d">${fd(e.date, {day:'numeric'})} ${fd(e.date, {month:'short'})}<small>${fd(e.date, {weekday:'short'})}</small></div><div class="w"><b><i style="background:${ccalCol(e.lang)}"></i>${esc(e.pub)}<button type="button" class="callk${e.link ? ' on' : ''}" data-callk="${esc(e.id)}" aria-label="${e.link ? 'Modifier' : 'Ajouter'} le lien du post" title="${e.link ? 'Modifier' : 'Ajouter'} le lien du post"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button></b><span>${esc(e.lang)}</span>${e.sujet ? `<i>${esc(e.sujet)}</i>` : ''}${CALF.lk === e.id ? `<div class="callkf"><input type="url" id="callkin" data-id="${esc(e.id)}" inputmode="url" value="${esc(e.link || '')}" placeholder="Colle le lien LinkedIn du post" autocomplete="off"><button type="button" class="btn main" data-callksave="${esc(e.id)}">OK</button></div>` : e.link ? `<a class="callka" href="${esc(e.short || e.link)}" target="_blank" rel="noopener" title="${esc(e.link)}">${esc((e.short || '').replace(/^https?:\/\//, '') || 'Voir le post')} ↗</a>` : ''}</div><button data-caldel="${esc(e.id)}" aria-label="Supprimer le post du ${fd(e.date, {day:'numeric', month:'long'})}" title="Supprimer">✕</button></div>`; });
+  $('#calpanel').innerHTML = `<div class="calhd"><h2 id="calttl">Calendrier Boost collab</h2>${calPerSel()}<button class="btn" data-calpdf title="Télécharger l’historique (calendrier + liste) en PDF">PDF</button><button class="btn" data-calclose aria-label="Fermer">✕</button></div>
+  <div class="calbd">
+    <div class="calnav"><button type="button" data-calmv="-1" aria-label="Mois précédent">‹</button><b>${f1.toLocaleDateString('fr-FR', {month:'long', year:'numeric'})}</b><button type="button" data-calmv="1" aria-label="Mois suivant">›</button></div><div class="calg">${cells}</div><div class="calleg">${leg}</div>
+    <div class="calm">Ajouter un post</div>
+    <div class="calrow"><div><label class="lab" for="caldate">Date</label><input type="date" id="caldate" value="${esc(CALF.date)}"></div><div><label class="lab" for="ccalpub">Qui a publié</label><input type="text" id="ccalpub" list="ccalnames" value="${esc(CALF.cpub)}" placeholder="Nom de la personne…" autocomplete="off"><datalist id="ccalnames">${names.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist></div></div>
+    <label class="lab" for="ccalsuj">Sujet</label><input type="text" id="ccalsuj" value="${esc(CALF.sujet)}" placeholder="Sujet du post…" autocomplete="off" style="width:100%;border:1px solid var(--line);border-radius:10px;background:light-dark(#fbfcfe,#0c1629)">
+    <label class="lab">Langue</label>
+    <div class="seg ccalseg" role="group" aria-label="Langue">${CLANG.map(l => `<button type="button" data-ccallang="${l}" aria-pressed="${CALF.lang === l}">${l}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn main" data-caladd style="flex:1">Ajouter au calendrier</button></div>
+    <details class="callist"${CALF.open ? ' open' : ''}><summary>Liste des posts (${L.length})</summary>${rows || '<p class="hint" style="margin-top:8px">Aucun post noté pour l’instant.</p>'}</details>
+  </div>`;
+}
 const calPerLab = v => v.startsWith('y:') ? 'Année ' + v.slice(2) : v.startsWith('m:') ? (s => s[0].toUpperCase() + s.slice(1))(new Date(v.slice(2) + '-01T12:00:00').toLocaleDateString('fr-FR', {month:'long', year:'numeric'})) : 'Tout l’historique';
-function calPerSel(){ const C = st.S.cal || [], Y = [...new Set(C.map(e => e.date.slice(0, 4)))].sort().reverse(), M = [...new Set(C.map(e => e.date.slice(0, 7)))].sort().reverse();
+function calPerSel(){ const C = calArr(), Y = [...new Set(C.map(e => e.date.slice(0, 4)))].sort().reverse(), M = [...new Set(C.map(e => e.date.slice(0, 7)))].sort().reverse();
   const opts = ['', ...Y.map(y => 'y:' + y), ...M.map(m => 'm:' + m)]; if (!opts.includes(st.calPer || '')) st.calPer = '';
   return `<select id="calper" aria-label="Période du PDF" title="Période du PDF" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;background:transparent;color:inherit">${opts.map(v => `<option value="${v}"${v === (st.calPer || '') ? ' selected' : ''}>${esc(calPerLab(v))}</option>`).join('')}</select>`; }
-function calPDF(){
+function calFixShort(){ const M = calArr().filter(e => e.link && !e.short); if (!M.length) return Promise.resolve(0);
+  return Promise.all(M.map(e => calShorten(e.link).then(sh => { if (sh) e.short = sh; return !!sh; }))).then(r => { const n = r.filter(Boolean).length; if (n) save(); return M.length - n; }); }
+function calPDF(go){
+  if (!go) { const n = calArr().filter(e => e.link && !e.short).length; if (n) { toast('Raccourcissement des liens…'); calFixShort().then(k => { if (k) toast(k + ' lien' + (k > 1 ? 's' : '') + ' pas raccourci' + (k > 1 ? 's' : '') + ' (raccourcisseur indisponible)'); if (!$('#calpanel').hidden) renderCal(); calPDF(true); }); return; } }
   const per = st.calPer || '', pk = per.slice(2);
-  const L = (st.S.cal || []).filter(e => !per || e.date.startsWith(pk)).sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
+  const L = calArr().filter(e => !per || e.date.startsWith(pk)).sort((a, b) => a.date.localeCompare(b.date) || a.t - b.t);
   if (!L.length) { toast('Aucun post à exporter'); return; }
-  const pubs = ['Stormshield', ...ROTA()], HEX = {Stormshield:'#3159c2'}; ROTA().forEach((p, i) => HEX[p] = ['#7b70b3','#9fb3ef','#1d2552'][i]);
-  const col = p => HEX[p] || '#888', pad = n => String(n).padStart(2, '0'), fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
+  const CO = CALK === 'collab', TT = CO ? 'Historique des posts Boost collab' : 'Historique des posts RH';
+  const pubs = CO ? CLANG.filter(l => L.some(e => e.lang === l)) : ['Stormshield', ...ROTA()], HEX = CO ? {...CLHEX} : {Stormshield:'#3159c2'}; if (!CO) ROTA().forEach((p, i) => HEX[p] = ['#7b70b3','#9fb3ef','#1d2552'][i]);
+  const col = p => HEX[p] || '#888', key = e => CO ? e.lang : e.pub, pad = n => String(n).padStart(2, '0'), fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
   const apN = k => (CAL_APPR.find(a => a[0] === k) || ['', k])[1];
   const months = [...new Set(L.map(e => e.date.slice(0, 7)))];
-  const leg = pubs.map(p => { const n = L.filter(e => e.pub === p).length; return `<span><i style="background:${col(p)}"></i>${esc(p)} : <b>${n}</b> post${n > 1 ? 's' : ''}</span>`; }).join('');
+  const leg = pubs.map(p => { const n = L.filter(e => key(e) === p).length; return `<span><i style="background:${col(p)}"></i>${esc(p)} : <b>${n}</b> post${n > 1 ? 's' : ''}</span>`; }).join('');
   const body = months.map(ym => { const [y, m] = ym.split('-').map(Number), f1 = new Date(y, m - 1, 1), s0 = (f1.getDay() + 6) % 7, nd = new Date(y, m, 0).getDate(), E = L.filter(e => e.date.startsWith(ym));
     let g = ['lun','mar','mer','jeu','ven','sam','dim'].map(d => `<div class="h">${d}</div>`).join('');
     for (let k = 0; k < Math.ceil((s0 + nd) / 7) * 7; k++) { const d = k - s0 + 1; if (d < 1 || d > nd) { g += '<div class="e"></div>'; continue; }
-      const iso = `${ym}-${pad(d)}`, X = E.filter(e => e.date === iso); g += `<div class="c${new Date(y, m - 1, d).getDay() === 3 ? ' w' : ''}">${d}<span>${X.map(e => `<i style="background:${col(e.pub)}"></i>`).join('')}</span></div>`; }
-    return `<section><h2>${fd(ym + '-01', {month:'long', year:'numeric'})}</h2><div class="mo"><div class="g">${g}</div><table><tr><th>Date</th><th>Qui a publié</th><th>Approche</th><th>Offre(s)</th><th>Lien du post</th></tr>${E.map(e => `<tr><td>${fd(e.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><i style="background:${col(e.pub)}"></i>${esc(e.pub)}</td><td>${esc(apN(e.appr))}</td><td>${esc(e.offre || '')}</td><td>${e.link ? `<a href="${esc(e.short || e.link)}">${esc((e.short || '').replace(/^https?:\/\//, '') || 'Voir le post')}</a>` : '<span class="no">à ajouter</span>'}</td></tr>`).join('')}</table></div></section>`; }).join('');
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Historique des posts RH${per ? ' · ' + esc(calPerLab(per)) : ''}</title><style>
+      const iso = `${ym}-${pad(d)}`, X = E.filter(e => e.date === iso); g += `<div class="c${!CO && new Date(y, m - 1, d).getDay() === 3 ? ' w' : ''}">${d}<span>${X.map(e => `<i style="background:${col(key(e))}"></i>`).join('')}</span></div>`; }
+    return `<section><h2>${fd(ym + '-01', {month:'long', year:'numeric'})}</h2><div class="mo"><div class="g">${g}</div><table><tr><th>Date</th><th>Qui a publié</th>${CO ? '<th>Langue</th><th>Sujet</th>' : '<th>Approche</th><th>Offre(s)</th>'}<th>Lien du post</th></tr>${E.map(e => `<tr><td>${fd(e.date, {weekday:'short', day:'numeric', month:'short'})}</td>${CO ? `<td>${esc(e.pub)}</td><td><i style="background:${col(e.lang)}"></i>${esc(e.lang)}</td><td>${esc(e.sujet || '')}</td>` : `<td><i style="background:${col(e.pub)}"></i>${esc(e.pub)}</td><td>${esc(apN(e.appr))}</td><td>${esc(e.offre || '')}</td>`}<td>${e.link ? `<a href="${esc(e.short || e.link)}">${esc((e.short || e.link).replace(/^https?:\/\/(www\.)?/, ''))}</a>` : '<span class="no">à ajouter</span>'}</td></tr>`).join('')}</table></div></section>`; }).join('');
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${TT}${per ? ' · ' + esc(calPerLab(per)) : ''}</title><style>
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:13px/1.45 Roboto,system-ui,sans-serif;color:#111735;margin:24px}
   h1{font-size:22px;margin:0 0 2px;color:#1d2552}.sub{color:#5e6286;margin:0 0 12px}h2{font-size:15px;text-transform:capitalize;color:#7b70b3;margin:0 0 8px}
   i{width:9px;height:9px;border-radius:50%;display:inline-block}.leg{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 18px}.leg span{display:flex;align-items:center;gap:6px}
@@ -1749,32 +1784,34 @@ function calPDF(){
   .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.g .h{font-size:9px;font-weight:700;color:#5e6286;text-align:center;text-transform:uppercase}
   .g .c{background:#efedfb;border-radius:4px;min-height:28px;text-align:center;font-size:11px;padding-top:2px}.g .c.w{background:#e3e8fb}.g .c span{display:flex;gap:2px;justify-content:center;margin-top:2px}.g .c i{width:7px;height:7px}
   table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#5e6286;border-bottom:1px solid #e3e2f1;padding:6px 5px}td{padding:7px 5px;border-bottom:1px solid #f0eff7;vertical-align:top;font-size:12.5px}td:nth-child(-n+3),th,td .no{white-space:nowrap}td i{margin-right:7px;width:10px;height:10px}td a{color:#3159c2;font-size:12px;word-break:break-all;text-decoration:none}td .no{color:#b0aecb;font-size:12px}
-  @page{margin:14mm}</style></head><body><h1>Historique des posts RH${per ? ' · ' + esc(calPerLab(per)) : ''}</h1><p class="sub">${L.length} post${L.length > 1 ? 's' : ''}, du ${fd(L[0].date, {day:'numeric', month:'long', year:'numeric'})} au ${fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'})}</p><div class="leg">${leg}</div>${body}</body></html>`;
+  @page{margin:14mm}</style></head><body><h1>${TT}${per ? ' · ' + esc(calPerLab(per)) : ''}</h1><p class="sub">${L.length} post${L.length > 1 ? 's' : ''}, du ${fd(L[0].date, {day:'numeric', month:'long', year:'numeric'})} au ${fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'})}</p><div class="leg">${leg}</div>${body}</body></html>`;
   let fr = document.getElementById('calprint'); if (fr) fr.remove();
   fr = document.createElement('iframe'); fr.id = 'calprint'; fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
   const dch = fr.contentWindow.document; dch.open(); dch.write(html); dch.close();
   setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { toast('Impression impossible ici'); } }, 300);
 }
 const calShort = u => { try { const x = new URL(u); return /linkedin\.com$/i.test(x.hostname) ? x.origin + x.pathname.replace(/\/+$/, '') : u; } catch (e) { return u; } };
-function calSaveLink(id){ const v = ($('#callkin') || {}).value || '', u = v.trim(), e = (st.S.cal || []).find(x => x.id === id); if (!e) return false;
+function calSaveLink(id){ const v = ($('#callkin') || {}).value || '', u = v.trim(), e = calArr().find(x => x.id === id); if (!e) return false;
   if (u && !/^https?:\/\/\S+$/i.test(u)) { toast('Colle un lien qui commence par https://'); return false; }
   const nl = u ? calShort(u) : ''; if (nl !== e.link) delete e.short; if (nl) e.link = nl; else delete e.link; save(); CALF.lk = '';
   if (nl && !e.short) { toast('Lien enregistré, raccourcissement…'); calShorten(nl).then(sh => { if (sh) { e.short = sh; save(); if (!$('#calpanel').hidden) renderCal(); toast('Lien raccourci : ' + sh.replace(/^https?:\/\//, '')); } else toast('Lien enregistré (raccourcisseur indisponible, le lien complet est gardé)'); }); }
   else toast(nl ? 'Lien du post enregistré' : 'Lien retiré'); return true; }
-function calShorten(u){ return new Promise(res => { const cb = 'isgd' + Date.now(), sc = document.createElement('script'); let ok = false;
+function calShorten(u){ return calShorten1(u, 'is.gd').then(r => r || calShorten1(u, 'v.gd')); }
+function calShorten1(u, host){ return new Promise(res => { const cb = 'sh' + host.replace('.', '') + Date.now() + Math.floor(Math.random() * 1e6), sc = document.createElement('script'); let ok = false;
   const done = v => { if (ok) return; ok = true; clearTimeout(tm); try { delete window[cb]; } catch (e) {} sc.remove(); res(v); }, tm = setTimeout(() => done(''), 8000);
   window[cb] = d => done(d && d.shorturl ? d.shorturl : ''); sc.onerror = () => done('');
-  sc.src = 'https://is.gd/create.php?format=json&callback=' + cb + '&url=' + encodeURIComponent(u); document.head.appendChild(sc); }); }
+  sc.src = 'https://' + host + '/create.php?format=json&callback=' + cb + '&url=' + encodeURIComponent(u); document.head.appendChild(sc); }); }
 $('#calpanel').addEventListener('keydown', e => { if (e.target.id !== 'callkin') return;
   if (e.key === 'Enter') { e.preventDefault(); if (calSaveLink(e.target.dataset.id)) renderCal(); }
   else if (e.key === 'Escape') { e.stopPropagation(); CALF.lk = ''; renderCal(); } });
-function calOpen(on){ if (on) { calReset(); renderCal(); } $('#calpanel').hidden = !on; $('#calback').hidden = !on; $('#calbtn').setAttribute('aria-expanded', on); if (on) setTimeout(() => $('#caldate').focus(), 30); else $('#calbtn').focus(); }
-$('#calbtn').addEventListener('click', () => calOpen($('#calpanel').hidden));
+function calOpen(on, k){ if (on) { CALK = k || 'rh'; calReset(); if (CALK === 'collab') { const t = new Date(); CALF.date = isoD(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); CALF.open = false; } renderCal(); const K0 = CALK; calFixShort().then(() => { if (!$('#calpanel').hidden && CALK === K0) { const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0; if (!$('#callkin') && !document.activeElement.matches('#calpanel input')) { renderCal(); const P2 = $('#calpanel .calbd'); if (P2) P2.scrollTop = y; } } }); } const bt = $(CALK === 'collab' ? '#ccalbtn' : '#calbtn'); $('#calpanel').hidden = !on; $('#calback').hidden = !on; bt.setAttribute('aria-expanded', on); if (on) setTimeout(() => $('#caldate').focus(), 30); else bt.focus(); }
+$('#calbtn').addEventListener('click', () => calOpen($('#calpanel').hidden, 'rh'));
+$('#ccalbtn').addEventListener('click', () => calOpen($('#calpanel').hidden || CALK !== 'collab', 'collab'));
 $('#calback').addEventListener('click', () => calOpen(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#calpanel').hidden) calOpen(false); });
 $('#calpanel').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('callist')) CALF.open = e.target.open; }, true);
 $('#calpanel').addEventListener('change', e => { if (e.target.id === 'caldate') { const P = $('#calpanel .calbd'), y = P.scrollTop; renderCal(); $('#calpanel .calbd').scrollTop = y; } });
-$('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') { CALF.date = e.target.value; const d = new Date(e.target.value + 'T12:00:00'); if (!isNaN(d)) { CALM.y = d.getFullYear(); CALM.m = d.getMonth(); } } if (e.target.id === 'caloffre') CALF.offre = e.target.value; });
+$('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') { CALF.date = e.target.value; const d = new Date(e.target.value + 'T12:00:00'); if (!isNaN(d)) { CALM.y = d.getFullYear(); CALM.m = d.getMonth(); } } if (e.target.id === 'caloffre') CALF.offre = e.target.value; if (e.target.id === 'ccalpub') CALF.cpub = e.target.value; if (e.target.id === 'ccalsuj') CALF.sujet = e.target.value; });
 $('#calpanel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0;
   if (b.hasAttribute('data-calclose')) return calOpen(false);
   if (b.hasAttribute('data-calpdf')) { const s = document.getElementById('calper'); st.calPer = s ? s.value : ''; return calPDF(); }
@@ -1782,11 +1819,14 @@ $('#calpanel').addEventListener('click', e => { const b = e.target.closest('butt
   else if (b.dataset.calday) CALF.date = b.dataset.calday;
   else if (b.dataset.calpub) CALF.pub = b.dataset.calpub;
   else if (b.dataset.calappr) CALF.appr = b.dataset.calappr;
+  else if (b.dataset.ccallang) CALF.lang = b.dataset.ccallang;
   else if (b.dataset.callk) { CALF.lk = CALF.lk === b.dataset.callk ? '' : b.dataset.callk; CALF.open = true; }
   else if (b.dataset.callksave) { if (!calSaveLink(b.dataset.callksave)) return; }
+  else if (b.hasAttribute('data-caladd') && CALK === 'collab') { const p = CALF.cpub.trim(); if (!CALF.date || !p) { toast('Choisis une date et écris qui a publié'); $('#ccalpub') && $('#ccalpub').focus(); return; }
+    calArr().push({id: Date.now().toString(36), t: Date.now(), date: CALF.date, pub: p, sujet: CALF.sujet.trim(), lang: CALF.lang}); save(); CALF.cpub = ''; CALF.sujet = ''; toast('Post ajouté au calendrier Boost collab'); }
   else if (b.hasAttribute('data-caladd')) { if (!CALF.date || !CALF.pub) { toast('Choisis une date et qui a publié'); return; }
     (st.S.cal = st.S.cal || []).push({id: Date.now().toString(36), t: Date.now(), date: CALF.date, pub: CALF.pub, appr: CALF.appr, offre: CALF.offre.trim()}); save(); CALF.offre = ''; toast('Post ajouté au calendrier'); }
-  else if (b.dataset.caldel) { st.S.cal = (st.S.cal || []).filter(x => x.id !== b.dataset.caldel); save(); }
+  else if (b.dataset.caldel) { const A = calArr(), i = A.findIndex(x => x.id === b.dataset.caldel); if (i >= 0) A.splice(i, 1); save(); }
   else return;
   renderCal(); const P2 = $('#calpanel .calbd'); if (P2) P2.scrollTop = y; const LI = $('#callkin'); if (LI && b.dataset.callk) LI.focus(); });
 
