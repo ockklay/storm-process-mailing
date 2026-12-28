@@ -155,6 +155,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 .calpanel .ccalseg{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 .cali .w button.caloff{all:unset;cursor:pointer;display:block;width:auto;height:auto;font-size:14px;color:inherit;border-radius:6px;padding:1px 0;place-items:initial}.cali .w button.caloff span{display:inline;font-size:12px;color:var(--mute)}.cali .w button.caloff.none{color:var(--blue);font-size:13px}.cali .w button.caloff:hover span{color:var(--blue)}.cali .w button.caloff:focus-visible{outline:2px solid var(--cyan)}
 .calpanel .lnkbtn{all:unset;cursor:pointer;color:var(--blue);font-weight:700;text-decoration:underline}.calpanel .lnkbtn:focus-visible{outline:2px solid var(--cyan)}
+.cwrow{display:grid;gap:8px}.cwd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}.cwd span{font-size:13px;color:var(--mute)}.cwrow input[type=date]{width:100%;border:1px solid var(--line);background:light-dark(#fbfcfe,#0c1629);border-radius:10px;padding:8px 12px;font-size:16px;min-height:44px;box-sizing:border-box}.cwrow .seg button{min-height:38px;font-size:14px}
 .calrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
 .calg{gap:2px;margin:2px 0 6px}.calg .h{font-size:10px;padding:0}.calg button{min-height:34px;font-size:12px;padding:3px 1px;border-radius:6px}.calg .dots i{width:7px;height:7px}
 .calnav button{width:30px;height:30px}.calnav b{font-size:15px}
@@ -740,6 +741,14 @@ const dateEN = src => { let t = String(src || '').trim().toLowerCase().replace(/
     return en + (day ? day + ', ' : '') + date + (part ? ' in the ' + part : ''); }
   return null; };
 const WHEN_SUG = ['demain matin', 'cet après-midi', 'quand vous voulez', 'la semaine prochaine', 'dès que possible'];
+const whenEN = c => { const w = (c.when || '').trim(); return c.whenEN && c.whenSrc === w ? c.whenEN : (dateEN(w) || w); };
+function whenPick(c){ const pd = v => { const d = v ? new Date(v + 'T12:00:00') : null; return d && !isNaN(d) ? d : null; };
+  let d = pd(c.whenD), d2 = pd(c.whenD2); if (!d) { d = d2; d2 = null; } if (!d) return; if (d2 && d2 < d) [d, d2] = [d2, d]; if (d2 && +d2 === +d) d2 = null;
+  const frD = (x, m) => x.toLocaleDateString('fr-FR', m ? {weekday:'long', day:'numeric', month:'long'} : {weekday:'long', day:'numeric'}), enD = x => x.toLocaleDateString('en-GB', {weekday:'long'}) + ', ' + x.toLocaleDateString('en-US', {month:'long', day:'numeric'});
+  const same = d2 && d.getMonth() === d2.getMonth() && d.getFullYear() === d2.getFullYear();
+  const fr = 'le ' + frD(d, !same) + (d2 ? ' ou le ' + frD(d2, true) : '') + (c.whenM === 'am' ? ' dans la matinée' : c.whenM === 'pm' ? ' dans l’après-midi' : '');
+  const en = 'on ' + enD(d) + (d2 ? ' or ' + enD(d2) : '') + (c.whenM === 'am' ? ' in the morning' : c.whenM === 'pm' ? ' in the afternoon' : '');
+  c.when = fr; c.whenEN = en; c.whenSrc = fr; const inp = document.getElementById('cwhen'); if (inp) inp.value = fr; }
 function whenSug(show){ const box = document.getElementById('cwhen-sug'), inp = document.getElementById('cwhen'); if (!box || !inp) return;
   const q = inp.value.trim().toLowerCase(), L = WHEN_SUG.filter(o => !q || (o.includes(q) && o !== q));
   box.innerHTML = L.map(o => `<button type="button" role="option" data-when="${esc(o)}">${esc(o)}<small>${esc(dateEN(o) || '')}</small></button>`).join(''); box.hidden = !show || !L.length; }
@@ -856,7 +865,7 @@ function mails(){
     out.push({key:'proc_'+pl.id, tab:'process', T:mpPlur(q.com && q.people.filter(p => !p.hide && (p.com||'').trim()).length > 1, pl.build(q.com && q.people.some(p => !p.hide && (p.com||'').trim()), q.people.filter(p => !p.hide), q.link)), to:q.people.map(p=>p.email).filter(Boolean).join(', '), subj:st.S.subj['proc_'+pl.id] ?? PROC_SUBJECT(pl.code), def:PROC_SUBJECT(pl.code), ro:true}); }
   if (st.D.collab) for (const pl of PROC.filter(x => st.D.collab.langs.includes(x.id))) { const c = st.D.collab, q = procOf(pl.id, c), fr = pl.id === 'fr' || pl.id === 'nl', P = q.people.filter(p => !p.hide), k = 'collab_' + pl.id, sj = fr ? COLLAB_SUBJ : COLLAB_SUBJ_EN;
     const dt = c.date ? new Date(c.date + 'T12:00:00') : null, date = dt && !isNaN(dt) ? {v: fr ? 'le ' + dt.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'on ' + dt.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})} : {p: fr ? 'date de publication' : 'publication date'};
-    out.push({key:k, tab:'collab', T:fill(fr ? 'collab_fr' : 'collab_en', {publication:fr ? ['Idéalement, le post peut être publié ', f(c.when, 'date de publication'), ' sans problème.'] : ['Ideally, the post can be published ', f(dateEN(c.when) || c.when, 'publication date'), '.'], etoiles:{s:'*'.repeat(26)}, thematique:f(c.theme, fr ? 'thématique du post' : 'post topic'), mentions:c.men === false ? '' : fr ? 'Attention aux mentions dans le post, il faut bien les ajouter. ' : 'Please pay attention to the mentions in the post: they need to be added. ', salutation:greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), media:c.media === 'pdf' ? 'PDF' : c.media === 'video' ? 'video' : 'visual', media_associe:c.media === 'pdf' ? 'le PDF associé' : c.media === 'video' ? 'la vidéo associée' : 'le visuel associé', media_ajoute:c.media === 'pdf' ? 'le PDF doit également être ajouté' : c.media === 'video' ? 'la vidéo doit également être ajoutée' : 'le visuel doit également être ajouté', date, post:f(q.post, fr ? 'texte du post LinkedIn à publier' : 'LinkedIn post text to publish')}), to:q.people.map(p => p.email).filter(Boolean).join(', '), subj:st.S.subj[k] ?? sj, def:sj, ro:true}); }
+    out.push({key:k, tab:'collab', T:fill(fr ? 'collab_fr' : 'collab_en', {publication:fr ? ['Idéalement, le post peut être publié ', f(c.when, 'date de publication'), ' sans problème.'] : ['Ideally, the post can be published ', f(whenEN(c), 'publication date'), '.'], etoiles:{s:'*'.repeat(26)}, thematique:f(c.theme, fr ? 'thématique du post' : 'post topic'), mentions:c.men === false ? '' : fr ? 'Attention aux mentions dans le post, il faut bien les ajouter. ' : 'Please pay attention to the mentions in the post: they need to be added. ', salutation:greet(P, fr ? 'Bonjour' : 'Hi', fr ? 'à tous' : 'all'), media:c.media === 'pdf' ? 'PDF' : c.media === 'video' ? 'video' : 'visual', media_associe:c.media === 'pdf' ? 'le PDF associé' : c.media === 'video' ? 'la vidéo associée' : 'le visuel associé', media_ajoute:c.media === 'pdf' ? 'le PDF doit également être ajouté' : c.media === 'video' ? 'la vidéo doit également être ajoutée' : 'le visuel doit également être ajouté', date, post:f(q.post, fr ? 'texte du post LinkedIn à publier' : 'LinkedIn post text to publish')}), to:q.people.map(p => p.email).filter(Boolean).join(', '), subj:st.S.subj[k] ?? sj, def:sj, ro:true}); }
   if (st.D.strat) { const S = st.D.strat, nb = v => { const n = parseInt(v, 10); return n >= 0 ? {v: n + ' post' + (n > 1 ? 's' : '')} : {p: 'nombre de posts'}; }, ji = jillOf();
     out.push({key:'strat_fr', tab:'strat', T:fill('strat_fr', {destinataire:{v:boss()}, nombre:nb(S.nv)}), to:(st.S.to.strat_fr || '').trim() || st.S.cc || '', subj:st.S.subj.strat_fr ?? STRAT_SUBJ, def:STRAT_SUBJ, nocc:true});
     out.push({key:'strat_en', tab:'strat', T:fill('strat_en', {destinataire:{v:'Jillian'}, nombre:nb(S.nj)}), to:(st.S.to.strat_en || '').trim() || (ji && (ji.email || '').trim()) || '', subj:st.S.subj.strat_en ?? STRAT_SUBJ_EN, def:STRAT_SUBJ_EN}); }
@@ -1037,7 +1046,7 @@ function renderCollab(){
       <div class="grp"><h3>Fichier associé</h3>
         <div class="seg" role="group" aria-label="Fichier associé" style="grid-template-columns:repeat(3,1fr)"><button data-cmedia="pdf" aria-pressed="${pr.media === 'pdf'}">PDF</button><button data-cmedia="visuel" aria-pressed="${pr.media !== 'pdf' && pr.media !== 'video'}">Visuel</button><button data-cmedia="video" aria-pressed="${pr.media === 'video'}">Vidéo</button></div>
         <p class="hint" style="margin-top:10px">Pense à joindre ${pr.media === 'pdf' ? 'le PDF' : pr.media === 'video' ? 'la vidéo' : 'le visuel'} et la mini vidéo explicative au mail.</p>
-        <label class="lab" for="cwhen" style="margin-top:10px">Date de publication</label><div class="sugw"><input type="text" id="cwhen" data-k="cwhen" value="${esc(pr.when || '')}" placeholder="le 20 décembre, quand vous voulez…" autocomplete="off" aria-autocomplete="list" aria-controls="cwhen-sug"><div class="sugbox" id="cwhen-sug" role="listbox" hidden></div></div>
+        <label class="lab" for="cwdate" style="margin-top:10px">Date de publication</label><div class="cwrow"><div class="cwd"><input type="date" id="cwdate" data-k="cwdate" value="${esc(pr.whenD || '')}" aria-label="Choisir la date de publication"><span>ou</span><input type="date" id="cwdate2" data-k="cwdate2" value="${esc(pr.whenD2 || '')}" aria-label="Deuxième date au choix (facultatif)" title="Deuxième date au choix (facultatif)"></div><div class="seg" role="group" aria-label="Moment de la journée" style="grid-template-columns:repeat(3,1fr)"><button data-cwm="" aria-pressed="${!pr.whenM}">Journée</button><button data-cwm="am" aria-pressed="${pr.whenM === 'am'}">Matin</button><button data-cwm="pm" aria-pressed="${pr.whenM === 'pm'}">Après-midi</button></div></div><label class="lab" for="cwhen" style="margin-top:8px;font-weight:600">ou écris-la toi-même</label><div class="sugw"><input type="text" id="cwhen" data-k="cwhen" value="${esc(pr.when || '')}" placeholder="le 20 décembre, quand vous voulez…" autocomplete="off" aria-autocomplete="list" aria-controls="cwhen-sug"><div class="sugbox" id="cwhen-sug" role="listbox" hidden></div></div>
         <p class="hint" style="margin-top:8px">Écrit tel quel dans la phrase « Idéalement, le post peut être publié … sans problème. »${pr.langs.some(l => l !== 'fr' && l !== 'nl') ? ' En anglais : <b id="cwhen-en"></b>' : ''}</p></div>
       ${L.map(pl => { const q = procOf(pl.id); return `<div class="grp" id="m-collab_${pl.id}">
         <h3><span class="code">${pl.code}</span>${esc(pl.name)}</h3>
@@ -1486,7 +1495,7 @@ function refresh(){
     const a = document.getElementById('mt-mrh'), r = mrhRcpt(N); if (a) a.href = mailto(r.to, mrhSubj(N), '', r.cc); {
       for (const [id, v, ph] of [['mrh-to', r.to, N === 1 ? 'Ajoute l’adresse de ton responsable (Options > Responsable)' : 'Ajoute ' + mrhPub(N) + ' dans le carnet d’adresses'], ['mrh-cc', r.cc, N === 1 ? 'Personne' : 'Ajoute les RH dans le carnet d’adresses']]) { const el = document.getElementById(id); el.textContent = v || ph; el.style.color = v ? '' : 'var(--mute)'; } } }
   if (st.D.mproc) for (const id of st.D.mproc.langs) { const pv = document.getElementById('pv-mp-' + id); if (pv) pv.innerHTML = toHTML(mpT(id)); }
-  { const ce = document.getElementById('cwhen-en'); if (ce && st.D.collab) { const w = (st.D.collab.when || '').trim(), e = dateEN(w); ce.textContent = !w ? '…' : e ? '« ' + e + ' »' : '« ' + w + ' » (pas reconnue, écris-la en anglais)'; } }
+  { const ce = document.getElementById('cwhen-en'); if (ce && st.D.collab) { const w = (st.D.collab.when || '').trim(), e = whenEN(st.D.collab) !== w || dateEN(w) ? whenEN(st.D.collab) : ''; ce.textContent = !w ? '…' : e ? '« ' + e + ' »' : '« ' + w + ' » (pas reconnue, écris-la en anglais)'; } }
   { const pt = document.getElementById('pv-team'); if (pt) pt.innerHTML = toHTML(teamT()); }
   for (const w of ['a','b']) { const pm = document.getElementById('pv-msg-' + w); if (pm) pm.innerHTML = toHTML(msgT(w)); }
   for (const m of mails()){
@@ -1604,6 +1613,7 @@ app.addEventListener('input', e => {
   else if (k === 'snv' || k === 'snj') { const d = t.value.replace(/\D+/g, ''); if (d !== t.value) t.value = d; (st.D.strat ||= {nv:'1', nj:'1'})[k === 'snv' ? 'nv' : 'nj'] = d; }
   else if (k === 'ctheme') PSTORE().theme = t.value;
   else if (k === 'cwhen') PSTORE().when = t.value;
+  else if (k === 'cwdate' || k === 'cwdate2') { const c = PSTORE(); c[k === 'cwdate' ? 'whenD' : 'whenD2'] = t.value; whenPick(c); }
   else if (k === 'mpauteur') PSTORE().auteur = t.value;
   else if (k === 'mpresp') PSTORE().resp = t.value;
   else if (k === 'mpsujet') PSTORE().sujet = t.value;
@@ -1701,6 +1711,7 @@ app.addEventListener('click', e => {
   if (b.dataset.com) { procOf(b.dataset.l).com = b.dataset.com === '1'; save(); render(); return; }
   if (b.dataset.cfree) { PSTORE().free = b.dataset.cfree === '1'; save(); render(); return; }
   if (b.dataset.cmen) { PSTORE().men = b.dataset.cmen === '1'; save(); render(); return; }
+  if (b.dataset.cwm !== undefined) { const c = PSTORE(); c.whenM = b.dataset.cwm; whenPick(c); save(); render(); return; }
   if (b.dataset.cmedia) { PSTORE().media = b.dataset.cmedia; save(); render(); return; }
   if (b.dataset.appr) { st.D.rh.appr = b.dataset.appr; save(); render(); return; }
   if (act === 'add') { st.D.veille[id].push(''); save(); render(); const L = app.querySelectorAll(`[data-k=link][data-id=${id}]`); L[L.length-1].focus(); }
