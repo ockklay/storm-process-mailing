@@ -113,8 +113,8 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 .optbtn{all:unset;box-sizing:border-box;display:block;position:relative;padding:12px 36px 12px 12px;border-radius:12px;color:#eef0fb;cursor:pointer;min-height:44px}
 .optbtn b{display:block;font-size:15px;font-weight:700}.optbtn span{display:block;font-size:13px;color:#98a2cc;margin-top:2px}
 .optbtn i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;transition:transform .2s;color:#98a2cc}
-.optbtn[aria-expanded=true] i{transform:translateY(-50%) rotate(90deg)}.optbtn.calnavbtn i,.optbtn.calnavbtn[aria-expanded=true] i{transform:translateY(-50%);display:grid}.optbtn.calnavbtn[aria-expanded=true]{background:rgba(255,255,255,.1)}.optbtn:hover{background:rgba(255,255,255,.07)}.optbtn:focus-visible{outline:3px solid var(--cyan)}
-.optbtn.cur{color:#c9c1f0}#mailbtn b,#msgbtn b{color:#c9c1f0}
+.optbtn[aria-expanded=true] i{transform:translateY(-50%) rotate(90deg)}.optbtn.calnavbtn i,.optbtn.calnavbtn[aria-expanded=true] i{transform:translateY(-50%);display:grid}.optbtn:hover{background:rgba(255,255,255,.07)}.optbtn:focus-visible{outline:3px solid var(--cyan)}
+.optbtn.cur{color:#c9c1f0}#mailbtn b,#msgbtn b,#calsbtn b{color:#c9c1f0}
 .sub{display:flex;flex-direction:column;gap:4px;margin:2px 0 0 14px;padding-left:10px;border-left:1px solid rgba(255,255,255,.15)}
 .sub[hidden]{display:none}
 [hidden]{display:none!important}
@@ -258,7 +258,7 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.mail{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}.body{max-height:none}}
 @media(max-width:600px){h1{font-size:20px}.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.person{grid-template-columns:minmax(0,1fr) 44px}.person .em{grid-column:1/2;grid-row:2}.person textarea{grid-column:1/3}.acts .btn{flex:1 1 40%}.acts .sentbox{margin-left:0}}
-#app{zoom:.88}#app .body{zoom:1.137}
+#app{zoom:.88}.calpanel.calpage{position:static;width:auto;z-index:auto;box-shadow:none;border-left:0;background:transparent;zoom:.88;min-height:0;max-height:none;height:auto;align-self:stretch;overflow-y:auto;display:block}.calpage .calhd,.calpage .calbd{width:100%;max-width:820px;margin:0 auto;box-sizing:border-box}.calpage .calhd{border-bottom:0;padding:22px 20px 6px}.calpage .calhd h2{font-size:24px}.calpage [data-calclose]{display:none}.calpage .calbd{overflow:visible;flex:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px 26px;margin-bottom:40px}#app .body{zoom:1.137}
 </style>
 </head>
 <body>
@@ -269,18 +269,20 @@ main{max-width:none;margin:0;padding:20px 20px 60px}
     <button class="optbtn" id="mailbtn" aria-expanded="false" aria-controls="mailsub"><b>Mails</b><span>Boost mention, RH, Boost post</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="mailsub" hidden>
       <a href="#veille" data-tab="veille"><b>Boost mention</b></a>
-      <a href="#rh" data-tab="rh"><b>RH Mercredi</b></a>
       <a href="#process" data-tab="process"><b>Boost post</b></a>
-      <div class="mrhrow" id="ccalrow"><a href="#collab" data-tab="collab"><b>Boost collab</b></a><button class="calbtn" id="ccalbtn" type="button" aria-expanded="false" aria-controls="calpanel" aria-label="Calendrier des posts Boost collab" title="Calendrier des posts Boost collab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+      <div class="mrhrow" id="ccalrow"><a href="#collab" data-tab="collab"><b>Boost collab</b></a></div>
       <a href="#strat" data-tab="strat"><b>Boost strat</b></a>
     </div>
-    <button class="optbtn calnavbtn" id="acalbtn" type="button" aria-expanded="false" aria-controls="calpanel"><b>Posts collaboratifs</b><span>Calendrier Boost collab + RH</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i></button>
+    <button class="optbtn calnavbtn" id="calsbtn" type="button" aria-expanded="false" aria-controls="calsub"><b>Calendriers</b><span>RH, Boost collab, Posts collaboratifs</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i></button>
+    <div class="sub" id="calsub" hidden>
+      <a href="#calrh" data-tab="calrh"><b>RH</b></a>
+      <a href="#calcollab" data-tab="calcollab"><b>Boost collab</b></a>
+      <a href="#calall" data-tab="calall"><b>Posts collaboratifs</b></a>
+    </div>
     <button class="optbtn" id="msgbtn" aria-expanded="false" aria-controls="msgsub"><b>Messages</b><span>À copier et envoyer toi-même</span><i aria-hidden="true">›</i></button>
     <div class="sub" id="msgsub" hidden>
-      <a href="#msgmanager" data-tab="msgmanager"><b>Recrutement teams</b></a>
-      <a href="#msgteam" data-tab="msgteam"><b>Recrutement team RH</b></a>
       <a href="#msgprocess" data-tab="msgprocess"><b>Boost post</b></a>
-      <div class="mrhrow"><button class="rhtog" id="rhbtn" type="button" aria-expanded="false"><b>RH</b><i aria-hidden="true">›</i></button><button class="calbtn" id="calbtn" type="button" aria-expanded="false" aria-controls="calpanel" aria-label="Calendrier des posts RH" title="Calendrier des posts RH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+      <div class="mrhrow"><button class="rhtog" id="rhbtn" type="button" aria-expanded="false"><b>RH</b><i aria-hidden="true">›</i></button></div>
       <a href="#msgrh1" data-tab="msgrh1" class="sub2"><b>Stormshield</b></a>
       <a href="#msgrh2" data-tab="msgrh2" class="sub2"><b>William</b></a>
       <a href="#msgrh3" data-tab="msgrh3" class="sub2"><b>Alaix</b></a>
@@ -1080,7 +1082,7 @@ function renderCarnet(){
 }
 function renderCats(){
   const HID = st.S.hidden || {};
-  const L = [['veille','Boost mention','Les 4 mails de certifications'],['rh','RH Mercredi','Équipe, Offres Junior, Gif, Senior'],['process','Boost post','Collaborateurs mentionnés, 7 langues'],['collab','Boost collab','Post à publier en collaboration avec Stormshield'],['strat','Boost strat','Veille du jour, mails FR et EN avec le fichier Excel'],['msgmanager','Recrutement teams','Message au manager + message à l’équipe RH'],['msgteam','Recrutement team RH','Bonjour à tous + 3 RH mentionnés'],['msgprocess','Boost post','Les messages du Boost post, à copier'],['msgrh','RH','Post du mercredi, roulement sur 4 semaines']];
+  const L = [['veille','Boost mention','Les 4 mails de certifications'],['process','Boost post','Collaborateurs mentionnés, 7 langues'],['collab','Boost collab','Post à publier en collaboration avec Stormshield'],['strat','Boost strat','Veille du jour, mails FR et EN avec le fichier Excel'],['msgprocess','Boost post','Les messages du Boost post, à copier'],['msgrh','RH','Post du mercredi, roulement sur 4 semaines']];
   return `<div class="strip"><h2>Présentation</h2></div>
   <div class="optpage"><section class="panel">
     <p class="hint">Masque une catégorie dont tu n’as plus besoin : elle disparaît du menu et de l’accueil. Tes textes et réglages sont gardés, tu peux la remettre à tout moment.</p>
@@ -1254,7 +1256,6 @@ const getVar = (kind, n) => (st.S.vtxt || {})[VKEY(kind, n)] ?? VARIANTES[kind][
 const getTV = (i, n) => (st.S.vtxt || {})[VKEY('team' + i, n)] ?? TEAM_VARIANTES[i][n];
 const TXT_TABS = [
   {id:'veille', kind:'mail', label:'Boost mention', g:'Veille Matin'},
-  {id:'rh', kind:'mail', label:'RH Mercredi', g:'RH Mercredi'},
   {id:'process', kind:'mail', label:'Boost post', g:'Mail process'},
   {id:'collab', kind:'mail', label:'Boost collab', g:'Boost collab'},
   {id:'strat', kind:'mail', label:'Boost strat', g:'Boost strat'},
@@ -1443,12 +1444,13 @@ function renderAccueil(){
     <p class="ask">Nous sommes ${date}. Qu’est-ce que tu veux faire ?</p>
     <div class="homegrid">
       ${card('veille', '☀', 'Envoyer la veille du matin', 'Les mails de certifications FR, DE, ES, IT', vL.length ? `${vL.map(v => v.code).join(' ')} aujourd’hui${vN ? ' · ' + vN + ' lien' + (vN > 1 ? 's' : '') + ' déjà collé' + (vN > 1 ? 's' : '') : ''}` : '')}
-      ${(() => { const L = [['msgmanager','Recrutement teams'],['msgteam','Recrutement team RH'],['msgprocess','Boost post'],['msgrh','RH']].filter(([k]) => !HID[k]);
+      ${card('strat', '✉', 'Envoyer la veille Boost strat', 'Envoyer les mails à ' + esc(boss()) + ' et Jillian')}
+      ${(() => { const L = [['msgprocess','Boost post'],['msgrh','RH']].filter(([k]) => !HID[k]);
         return L.length ? `<div class="hcard"><i class="ic" aria-hidden="true">✎</i><b>Préparer un message</b><span>Choisis le message à préparer :</span><div class="hlinks">${L.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</div></div>` : ''; })()}
       ${card('carnet', '☷', 'Mettre à jour mon carnet d’adresses', 'Ajouter, modifier ou importer des contacts', nc + ' contact' + (nc > 1 ? 's' : ''))}
-      <div class="hcard"><i class="ic" aria-hidden="true">✐</i><b>Mettre à jour des textes</b><span>Objets, textes et variantes, par catégorie :</span><div class="hlinks"><a href="#textes">Textes mail</a><a href="#textesmsg">Textes messages</a></div></div>
+      
     </div>
-    ${['veille','rh','process','collab','strat','msgmanager','msgteam','msgprocess','msgrh'].every(k => HID[k]) ? '<p class="me">Toutes les catégories sont masquées : remets-en une dans <a href="#categories">Options &gt; Présentation</a>.</p>' : ''}
+    ${['veille','process','collab','strat','msgprocess','msgrh'].every(k => HID[k]) ? '<p class="me">Toutes les catégories sont masquées : remets-en une dans <a href="#categories">Options &gt; Présentation</a>.</p>' : ''}
     ${name ? '' : '<p class="me">Pour que je te salue par ton prénom, ajoute-le dans <a href="#compte">Compte</a>.</p>'}
   </div>`;
 }
@@ -1510,7 +1512,8 @@ function refresh(){
   if (ch) ch.innerHTML = VON().map(v => { const n = linksOf(v.id).length, s = st.D.sent[v.id];
     return `<button class="chip${s?' sent':''}" data-jump="${v.id}">${v.code} <b>${s?'✓':n}</b></button>`; }).join('');
 }
-function view(){ const h = location.hash.slice(1); if (/^msgrh[1-4]?$/.test(h)) return (st.S.hidden||{}).msgrh ? 'accueil' : h === 'msgrh' ? 'msgrh' + (st.S.mrhLast || 1) : h; return ['veille','rh','process','collab','strat','msgmanager','msgteam','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+function view(){ const h = location.hash.slice(1); if (/^msgrh[1-4]?$/.test(h)) return (st.S.hidden||{}).msgrh ? 'accueil' : h === 'msgrh' ? 'msgrh' + (st.S.mrhLast || 1) : h; return ['veille','process','collab','strat','calrh','calcollab','calall','msgprocess','responsable','carnet','textes','textesmsg','categories','compte'].includes(h) && !(st.S.hidden||{})[h] ? h : 'accueil'; }
+const CALV = {calrh:'rh', calcollab:'collab', calall:'all'};
 const full = c => [c.first, c.last].filter(Boolean).join(' ').trim();
 const pick = v => { const x = (v||'').trim().toLowerCase(); if (!x) return null;
   return (st.S.contacts||[]).find(c => full(c).toLowerCase() === x || (c.first + ' ' + c.last + ' · ' + c.email).toLowerCase() === x) || null; };
@@ -1523,19 +1526,18 @@ function render(){
   const sv = ['responsable','carnet','textes','textesmsg','categories'].includes(view());
   if (sv) setOpt(true);
   $('#optbtn').classList.toggle('cur', sv);
-  const HID = st.S.hidden || {}, MC = [['veille','Boost mention'],['rh','RH'],['process','Boost post'],['collab','Boost collab'],['strat','Boost strat']];
+  const HID = st.S.hidden || {}, MC = [['veille','Boost mention'],['process','Boost post'],['collab','Boost collab'],['strat','Boost strat']];
   MC.forEach(([id]) => { const a = document.querySelector('#mailsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
   { const r = $('#ccalrow'); if (r) r.hidden = !!HID.collab; }
-  { const r = $('#acalbtn'); if (r) r.hidden = !!(HID.collab && HID.msgrh); }
+  { const a1 = document.querySelector('#calsub [data-tab=calrh]'), a2 = document.querySelector('#calsub [data-tab=calcollab]'); if (a1) a1.hidden = !!HID.msgrh; if (a2) a2.hidden = !!HID.collab; $('#calsbtn').hidden = !!(HID.collab && HID.msgrh); if ($('#calsbtn').hidden) $('#calsub').hidden = true; const cv = !!CALV[view()]; if (cv) setCals(true); $('#calsbtn').classList.toggle('cur', cv); }
   { const vis = MC.filter(([id]) => !HID[id]).map(x => x[1]); $('#mailbtn').hidden = !vis.length; $('#mailbtn span').textContent = vis.join(', '); }
   { const g = ['msgmanager','msgteam','msgprocess'].includes(view()) || /^msgrh/.test(view()); if (g) setMsgs(true); $('#msgbtn').classList.toggle('cur', g);
     ['msgmanager','msgteam','msgprocess'].forEach(id => { const a = document.querySelector('#msgsub [data-tab=' + id + ']'); if (a) a.hidden = !!HID[id]; });
-    { const cb = $('#calbtn'); if (cb) cb.hidden = !!HID.msgrh; }
     if (/^msgrh/.test(view()) && RHO.v !== view()) RHO.open = true; RHO.v = view(); { const rb = $('#rhbtn'); rb.setAttribute('aria-expanded', RHO.open); rb.classList.toggle('cur', /^msgrh/.test(view())); rb.parentNode.hidden = !!HID.msgrh; }
     document.querySelectorAll('#msgsub [data-tab^=msgrh]').forEach(a => { a.hidden = !!HID.msgrh || !RHO.open; if (/^msgrh\d/.test(a.dataset.tab)) { const k = +a.dataset.tab.slice(5); a.querySelector('b').innerHTML = (k === 1 ? 'Stormshield' : 'Publié par ' + esc(mrhPub(k))); } });
     { const a = document.querySelector('#msgsub [data-tab=msgrh]'); if (a) { if (/^msgrh/.test(view())) a.setAttribute('aria-current', 'page'); } }
-    const hm = !!(HID.msgmanager && HID.msgteam && HID.msgprocess && HID.msgrh); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
-  const mv = ['veille','rh','process','collab','strat'].includes(view());
+    const hm = !!(HID.msgprocess && HID.msgrh); $('#msgbtn').hidden = hm; if (hm) $('#msgsub').hidden = true; }
+  const mv = ['veille','process','collab','strat'].includes(view());
   if (mv) setMails(true);
   $('#mailbtn').classList.toggle('cur', mv);
   fillDL();
@@ -1543,8 +1545,7 @@ function render(){
   document.querySelectorAll('nav.cats a').forEach(a => {
     if (a.dataset.tab === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   });
-  const rhTab = document.querySelector('[data-tab=rh]');
-  rhTab.querySelector('b').innerHTML = 'RH Mercredi' + (new Date().getDay() === 3 ? ' <small>aujourd’hui</small>' : '');
+  { const cp = $('#calpanel'), K = CALV[v]; $('#calback').hidden = true; if (K) { $('#app').hidden = true; $('#app').innerHTML = ''; cp.classList.add('calpage'); cp.removeAttribute('aria-modal'); cp.setAttribute('role', 'region'); if (CALK !== K || cp.hidden) { CALK = K; calReset(); if (K !== 'rh') { const t = new Date(); CALF.date = isoD(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); } CALF.open = K === 'all'; } cp.hidden = false; renderCal(); calFixShort().then(n => { if (!cp.hidden && CALK === K && !$('#callkin') && !$('#caloffin') && !document.activeElement.matches('#calpanel input')) renderCal(); }); return; } $('#app').hidden = false; cp.classList.remove('calpage'); cp.hidden = true; }
   $('#app').innerHTML = v === 'accueil' ? renderAccueil() : v === 'rh' ? renderRH() : v === 'process' ? renderProc() : v === 'collab' ? renderCollab() : v === 'strat' ? renderStrat() : v === 'compte' ? renderCompte() : v === 'responsable' ? renderBoss() : v === 'carnet' ? renderCarnet() : v === 'textes' ? renderTextes('mail') : v === 'textesmsg' ? renderTextes('msg') : v === 'categories' ? renderCats() : v === 'msgmanager' ? renderMsg() : v === 'msgteam' ? renderTeam() : v === 'msgprocess' ? renderProc(true) : /^msgrh/.test(v) ? renderMsgRH() : renderVeille();
   const strip = app.querySelector('.strip');
   if (strip && NAV.stack.length) strip.insertAdjacentHTML('afterbegin', '<button class="btn back" data-act="back" aria-label="Retour à l’écran précédent">‹ Retour</button>');
@@ -1869,18 +1870,17 @@ function calSaveOff(id){ const e = calArr().find(x => x.id === id), v = (($('#ca
 $('#calpanel').addEventListener('keydown', e => { if (e.target.id === 'caloffin') { if (e.key === 'Enter') { e.preventDefault(); calSaveOff(e.target.dataset.id); renderCal(); } else if (e.key === 'Escape') { e.stopPropagation(); CALF.of = ''; renderCal(); } return; } if (e.target.id !== 'callkin') return;
   if (e.key === 'Enter') { e.preventDefault(); if (calSaveLink(e.target.dataset.id)) renderCal(); }
   else if (e.key === 'Escape') { e.stopPropagation(); CALF.lk = ''; renderCal(); } });
-function calOpen(on, k){ if (on) { CALK = k || 'rh'; calReset(); if (CALK !== 'rh') { const t = new Date(); CALF.date = isoD(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); CALF.open = false; } renderCal(); const K0 = CALK; calFixShort().then(() => { if (!$('#calpanel').hidden && CALK === K0) { const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0; if (!$('#callkin') && !document.activeElement.matches('#calpanel input')) { renderCal(); const P2 = $('#calpanel .calbd'); if (P2) P2.scrollTop = y; } } }); } const bt = $(CALK === 'all' ? '#acalbtn' : CALK === 'collab' ? '#ccalbtn' : '#calbtn'); ['#acalbtn','#ccalbtn','#calbtn'].forEach(x => { const o = $(x); if (o && o !== bt) o.setAttribute('aria-expanded', false); }); $('#calpanel').hidden = !on; $('#calback').hidden = !on; bt.setAttribute('aria-expanded', on); if (on) setTimeout(() => { const x = $('#caldate') || $('#calpanel [data-calclose]'); if (x) x.focus(); }, 30); else if (bt.offsetParent) bt.focus(); }
-$('#calbtn').addEventListener('click', () => calOpen($('#calpanel').hidden, 'rh'));
-$('#ccalbtn').addEventListener('click', () => calOpen($('#calpanel').hidden || CALK !== 'collab', 'collab'));
-$('#acalbtn').addEventListener('click', () => calOpen($('#calpanel').hidden || CALK !== 'all', 'all'));
+function calOpen(on, k){ if (on) { CALK = k || 'rh'; calReset(); if (CALK !== 'rh') { const t = new Date(); CALF.date = isoD(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); CALF.open = false; } renderCal(); const K0 = CALK; calFixShort().then(() => { if (!$('#calpanel').hidden && CALK === K0) { const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0; if (!$('#callkin') && !document.activeElement.matches('#calpanel input')) { renderCal(); const P2 = $('#calpanel .calbd'); if (P2) P2.scrollTop = y; } } }); } const bt = $('#calsbtn'); if ($('#calpanel').classList.contains('calpage')) return; $('#calpanel').hidden = !on; $('#calback').hidden = !on; if (on) setTimeout(() => { const x = $('#caldate') || $('#calpanel [data-calclose]'); if (x) x.focus(); }, 30); }
+function setCals(open){ $('#calsbtn').setAttribute('aria-expanded', open); $('#calsub').hidden = !open; }
+$('#calsbtn').addEventListener('click', () => setCals($('#calsub').hidden));
 $('#calback').addEventListener('click', () => calOpen(false));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#calpanel').hidden) calOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#calpanel').hidden && !$('#calpanel').classList.contains('calpage')) calOpen(false); });
 $('#calpanel').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('callist')) CALF.open = e.target.open; }, true);
 $('#calpanel').addEventListener('change', e => { if (e.target.id === 'caldate') { const P = $('#calpanel .calbd'), y = P.scrollTop; renderCal(); $('#calpanel .calbd').scrollTop = y; } });
 $('#calpanel').addEventListener('input', e => { if (e.target.id === 'caldate') { CALF.date = e.target.value; const d = new Date(e.target.value + 'T12:00:00'); if (!isNaN(d)) { CALM.y = d.getFullYear(); CALM.m = d.getMonth(); } } if (e.target.id === 'caloffre') CALF.offre = e.target.value; if (e.target.id === 'ccalpub') CALF.cpub = e.target.value; if (e.target.id === 'ccalsuj') CALF.sujet = e.target.value; });
 $('#calpanel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = $('#calpanel .calbd'), y = P ? P.scrollTop : 0;
   if (b.hasAttribute('data-calclose')) return calOpen(false);
-  if (b.dataset.calgo) { $('#acalbtn').setAttribute('aria-expanded', false); return calOpen(true, b.dataset.calgo); }
+  if (b.dataset.calgo) { location.hash = b.dataset.calgo === 'rh' ? '#calrh' : '#calcollab'; return; }
   if (b.hasAttribute('data-calpdf')) { const s = document.getElementById('calper'); st.calPer = s ? s.value : ''; return calPDF(); }
   if (b.dataset.calmv) { CALM.m += +b.dataset.calmv; if (CALM.m < 0) { CALM.m = 11; CALM.y--; } if (CALM.m > 11) { CALM.m = 0; CALM.y++; } }
   else if (b.dataset.calday) CALF.date = b.dataset.calday;
