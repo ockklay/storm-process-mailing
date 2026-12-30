@@ -1858,7 +1858,7 @@ function calPDF(go){
     for (let k = 0; k < Math.ceil((s0 + nd) / 7) * 7; k++) { const d = k - s0 + 1; if (d < 1 || d > nd) { g += '<div class="e"></div>'; continue; }
       const iso = `${ym}-${pad(d)}`, X = E.filter(e => e.date === iso); g += `<div class="c${!CO && !AL && new Date(y, m - 1, d).getDay() === 3 ? ' w' : ''}"${X.length ? ` style="background:${pale(col(key(X[0])))}"` : ''}>${d}<span>${X.map(e => `<i style="background:${col(key(e))}"></i>`).join('')}</span></div>`; }
     return `<section><h2>${fd(ym + '-01', {month:'long', year:'numeric'})}</h2><div class="mo"><div class="g">${g}</div><table><tr><th>Date</th><th>Qui a publié</th>${AL ? '<th>Type</th><th>Sujet / offre</th>' : CO ? '<th>Langue</th><th>Sujet</th>' : '<th>Approche</th><th>Offre(s)</th>'}<th>Lien du post</th></tr>${E.map(e => `<tr><td>${fd(e.date, {weekday:'short', day:'numeric', month:'short'})}</td>${AL ? `<td>${esc(e.pub)}</td><td><i style="background:${col(key(e))}"></i>${isRHe(e) ? 'RH · ' + esc(apN(e.appr)) : 'Post collaboratif · ' + esc(e.lang)}</td><td>${esc((isRHe(e) ? calOffre(e) : e.sujet) || '')}</td>` : CO ? `<td>${esc(e.pub)}</td><td><i style="background:${col(e.lang)}"></i>${esc(e.lang)}</td><td>${esc(e.sujet || '')}</td>` : `<td><i style="background:${col(e.pub)}"></i>${esc(e.pub)}</td><td>${esc(apN(e.appr))}</td><td>${esc(calOffre(e))}</td>`}<td>${e.link ? `<a href="${esc(e.short || e.link)}">${esc((e.short || e.link).replace(/^https?:\/\/(www\.)?/, ''))}</a>` : '<span class="no">à ajouter</span>'}</td></tr>`).join('')}</table></div></section>`; }).join('');
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"><title>${TT}${per ? ' · ' + esc(calPerLab(per)) : ''}</title><style>
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"><title>${TT}${' · ' + esc(calPerLab(per))}</title><style>
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:12.5px/1.45 Poppins,system-ui,sans-serif;color:#111735;margin:24px}
   h1{font-size:22px;margin:0 0 2px;color:#1d2552}.sub{color:#5e6286;margin:0 0 12px}h2{font-size:15px;text-transform:capitalize;color:#7b70b3;margin:0 0 8px}
   i{width:9px;height:9px;border-radius:50%;display:inline-block}.leg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.leg span{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px}
@@ -1866,7 +1866,7 @@ function calPDF(go){
   .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.g .h{font-size:9px;font-weight:700;color:#5e6286;text-align:center;text-transform:uppercase}
   .g .c{background:#efedfb;border-radius:4px;min-height:28px;text-align:center;font-size:11px;padding-top:2px}.g .c.w{background:#e3e8fb}.g .c span{display:flex;gap:2px;justify-content:center;margin-top:2px}.g .c i{width:7px;height:7px}
   table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#5e6286;border-bottom:1px solid #e3e2f1;padding:6px 5px}td{padding:7px 5px;border-bottom:1px solid #f0eff7;vertical-align:top;font-size:12.5px}td:nth-child(-n+3),th,td .no{white-space:nowrap}td i{margin-right:7px;width:10px;height:10px}td a{color:#3159c2;font-size:12px;word-break:break-all;text-decoration:none}td .no{color:#b0aecb;font-size:12px}
-  @page{margin:14mm}</style></head><body><h1>${TT}${per ? ' · ' + esc(calPerLab(per)) : ''}</h1><p class="sub">${L.length} post${L.length > 1 ? 's' : ''}, du ${fd(L[0].date, {day:'numeric', month:'long', year:'numeric'})} au ${fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'})}</p><div class="leg"><b style="align-self:center;margin-right:4px">Légende</b>${leg}</div>${body}</body></html>`;
+  @page{margin:14mm}</style></head><body><h1>${TT}${' · ' + esc(calPerLab(per))}</h1><p class="sub">${L.length} post${L.length > 1 ? 's' : ''}</p><div class="leg"><b style="align-self:center;margin-right:4px">Légende</b>${leg}</div>${body}</body></html>`;
   let fr = document.getElementById('calprint'); if (fr) fr.remove();
   fr = document.createElement('iframe'); fr.id = 'calprint'; fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
   const dch = fr.contentWindow.document; dch.open(); dch.write(html); dch.close();
@@ -1894,8 +1894,8 @@ function calXLSX(go){
     if (c.u) return `<c r="${ref}"${s} t="str"><f>${X('HYPERLINK("' + c.u.replace(/"/g, '""') + '","' + c.t.replace(/"/g, '""') + '")')}</f><v>${X(c.t)}</v></c>`;
     return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${X(c.t)}</t></is></c>`; }).join('')}</row>`); };
   const fd = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', o);
-  row([{t: TT + (per ? ' · ' + calPerLab(per) : ''), s: 1}]);
-  row([{t: L.length + ' post' + (L.length > 1 ? 's' : '') + ', du ' + fd(L[0].date, {day:'numeric', month:'long', year:'numeric'}) + ' au ' + fd(L[L.length - 1].date, {day:'numeric', month:'long', year:'numeric'}), s: 2}]);
+  row([{t: TT + (' · ' + calPerLab(per)), s: 1}]);
+  row([{t: L.length + ' post' + (L.length > 1 ? 's' : ''), s: 2}]);
   row([]); const MG = []; row([{t: 'Légende', s: 3}, {t: '', s: 3}, {t: 'Posts', s: 3}]); MG.push(`A${r}:B${r}`);
   K.forEach(p => { const n = L.filter(e => key(e) === p).length; row([{t: legN(p), s: sG(p)}, {t: '', s: sG(p)}, {n, s: sG(p)}]); MG.push(`A${r}:B${r}`); });
   row([]);
@@ -1914,7 +1914,7 @@ function calXLSX(go){
     'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
     'xl/styles.xml': styles, 'xl/worksheets/sheet1.xml': sheet };
   const blob = new Blob([zipStore(files)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = TT + (per ? ' - ' + calPerLab(per) : '') + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = TT + (' - ' + calPerLab(per)) + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Fichier Excel téléchargé');
 }
 function zipStore(files){ const enc = new TextEncoder(), T = zipStore.t || (zipStore.t = Array.from({length: 256}, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
