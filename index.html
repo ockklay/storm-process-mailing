@@ -895,6 +895,16 @@ const b64u = s => btoa(unescape(encodeURIComponent(s)));
 const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
 const hdrEnc = s => /^[\x20-\x7e]*$/.test(s) ? s : '=?UTF-8?B?' + b64u(s) + '?=';
 const fnEnc = s => "UTF-8''" + encodeURIComponent(s);
+// coupe le mail juste avant la ligne « ----- » qui précède « Voici les messages LinkedIn » : les fichiers se placent entre les deux
+// un GIF envoyé comme simple fichier : Mail l’affiche en icône (pas d’image figée qui a l’air bloquée)
+const attMime = a => /^image\/gif$/i.test(a.type) || /\.gif$/i.test(a.name) ? 'application/octet-stream' : a.type;
+function emlSplit(T){ const tx = t => typeof t === 'string' ? t : t && t.s != null ? t.s : '';
+  const vi = T.findIndex(t => /Voici les messages LinkedIn/.test(tx(t))); if (vi < 0) return null;
+  for (let i = vi; i >= 0; i--) { const x = tx(T[i]); let p = x.lastIndexOf('-----'); if (p < 0) continue;
+    while (p > 0 && x[p - 1] === '-') p--; const s0 = x.lastIndexOf('\n', p) + 1;
+    const mk = v => typeof T[i] === 'string' ? v : {...T[i], s: v}, A = x.slice(0, s0).replace(/\s+$/, '');
+    return [[...T.slice(0, i), ...(A ? [mk(A + '\n')] : [])], [mk(x.slice(s0)), ...T.slice(i + 1)]]; }
+  return [T.slice(0, vi), T.slice(vi)]; }
 function attEml(k){
   let to, cc, subj, T;
   if (/^mrh\d$/.test(k)) { const N = +k.slice(3), r = mrhRcpt(N); to = r.to; cc = r.cc; subj = mrhSubj(N); T = mrhMailT(N); }
@@ -906,14 +916,20 @@ function attEml(k){
   const imgs = IM.map(a => `<br><img src="cid:${a.cid}" alt="${esc(a.name)}" style="max-width:600px;height:auto">`).join('') + (IM.length && pi >= 0 ? '<br>' : '');
   const html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + (pi >= 0 ? toRich(T.slice(0, pi + 1)) + imgs + toRich(T.slice(pi + 1)) : toRich(T) + imgs) + '</body></html>';
   const B = ['m' + id, 'r' + id, 'a' + id], L = [];
+  const SP = /^mrh\d$/.test(k) && AT.length ? emlSplit(T) : null;
+  if (SP) { const alt = (Tx, b) => [`--${B[0]}`, `Content-Type: multipart/alternative; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(toText(Tx))), `--${b}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + toRich(Tx) + '</body></html>')), `--${b}--`, ''];
+    L.push('MIME-Version: 1.0', 'X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: ' + emails(to).join(', '), ...(emails(cc).length ? ['Cc: ' + emails(cc).join(', ')] : []), 'Subject: ' + hdrEnc(subj), `Content-Type: multipart/mixed; boundary="${B[0]}"`, '', ...alt(SP[0], 'p' + id));
+    AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${attMime(a)}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: ${attMime(a) === a.type ? 'inline' : 'attachment'}; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
+    L.push(...alt(SP[1], 'q' + id), `--${B[0]}--`, ''); }
+  else {
   L.push('MIME-Version: 1.0', 'X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: ' + emails(to).join(', '), ...(emails(cc).length ? ['Cc: ' + emails(cc).join(', ')] : []), 'Subject: ' + hdrEnc(subj),
     `Content-Type: multipart/mixed; boundary="${B[0]}"`, '', `--${B[0]}`, `Content-Type: multipart/related; boundary="${B[1]}"`, '', `--${B[1]}`, `Content-Type: multipart/alternative; boundary="${B[2]}"`, '',
     `--${B[2]}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(toText(T))),
     `--${B[2]}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(html)), `--${B[2]}--`, '');
   IM.forEach(a => L.push(`--${B[1]}`, `Content-Type: ${a.type}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-ID: <${a.cid}>`, `Content-Disposition: inline; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
   L.push(`--${B[1]}--`, '');
-  AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${a.type}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
-  L.push(`--${B[0]}--`, '');
+  AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${attMime(a)}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
+  L.push(`--${B[0]}--`, ''); }
   const url = URL.createObjectURL(new Blob([L.join('\r\n')], {type: 'message/rfc822'})), a = document.createElement('a');
   a.href = url; a.download = (subj || 'mail').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]+/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.eml'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   delete ATT[k]; attShow(k);
