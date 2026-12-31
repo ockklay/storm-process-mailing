@@ -464,11 +464,11 @@ Bonne lecture`},
 J’espère que vous allez bien ?
 Je travaille avec {responsable} comme Community Manager pour Stormshield. Nous avons rédigé avec {responsable} un post LinkedIn que vous pouvez publier sur votre compte LinkedIn en mode collaboratif avec Stormshield, à propos de {thematique}.
 
-Je vous joins ci-dessous le post et {media_associe}, ainsi qu'une mini vidéo explicative si vous n’avez jamais posté en collaboratif. {mentions}Pour plus de facilité, {media_ajoute} avant de copier-coller le texte du post. 😊
+Je vous joins ci-dessous le post et {media_associe} (en pièce jointe), ainsi qu'une mini vidéo explicative si vous n’avez jamais posté en collaboratif. {mentions}Pour plus de facilité, {media_ajoute} avant de copier-coller le texte du post. 😊
 {publication}
 
 {etoiles}
-**Voici le post et {media_associe} :**
+**Voici le post et {media_associe} (en pièce jointe) :**
 
 {post}
 
@@ -482,11 +482,11 @@ Bien à vous,`},
 I hope you’re fine?
 I work with {responsable} as a Community Manager at Stormshield. We’ve written a LinkedIn post that you can publish on your LinkedIn account in collaborative mode with Stormshield, about {thematique}.
 
-Below you will find the post and the associated {media}, as well as a short explainer video in case you have never posted collaboratively before. {mentions}To make things easier, the {media} should also be added before copy-pasting the text of the post. 😊
+Below you will find the post and the associated {media} (attached), as well as a short explainer video in case you have never posted collaboratively before. {mentions}To make things easier, the {media} should also be added before copy-pasting the text of the post. 😊
 {publication}
 
 {etoiles}
-**Here is the post and the associated {media}:**
+**Here is the post and the associated {media} (attached):**
 
 {post}
 
@@ -590,7 +590,7 @@ Best regards,`},
 J’espère que tu vas bien ?
 Je te joins ici le post à publier sur Linkedin en mode collaboratif et les messages du jour à envoyer via messagerie Linkedin.
 
-**Voici le post à publier et le {media} associé :**
+**Voici le post à publier et le {media} associé (en pièce jointe) :**
 
 {post}
 
@@ -660,7 +660,9 @@ Bien cordialement,`},
   {k:'msg_com_type', g:'Messages', label:'Message 1 · commentaire type (si la case est vide)', vars:['techno','ville'], def:`Envie de rejoindre mon équipe pour relever de beaux défis techniques en {techno} ? Postulez à l'offre et rejoignez-nous à {ville} !`}
 );
 const TPL_BY = Object.fromEntries(TPL.map(t => [t.k, t]));
-const tplText = k => { const o = st.S.tpl && st.S.tpl[k]; return (typeof o === 'string' && o.trim()) ? o : TPL_BY[k].def; };
+// « (en pièce jointe) » après le fichier associé, y compris dans les textes déjà personnalisés
+const addPJ = t => t.replace(/\{media_associe\}(?! \(en pièce jointe\))/g, '{media_associe} (en pièce jointe)').replace(/\{media\} associé(?! \(en pièce jointe\))/g, '{media} associé (en pièce jointe)').replace(/the associated \{media\}(?! \(attached\))/g, 'the associated {media} (attached)');
+const tplText = k => { const o = st.S.tpl && st.S.tpl[k]; return addPJ((typeof o === 'string' && o.trim()) ? o : TPL_BY[k].def); };
 const boss = () => (st.S.boss || '').trim() || 'Victor';
 function fill(k, vars, optional = []){
   let src = tplText(k);
@@ -895,41 +897,27 @@ const b64u = s => btoa(unescape(encodeURIComponent(s)));
 const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
 const hdrEnc = s => /^[\x20-\x7e]*$/.test(s) ? s : '=?UTF-8?B?' + b64u(s) + '?=';
 const fnEnc = s => "UTF-8''" + encodeURIComponent(s);
-// coupe le mail juste avant la ligne « ----- » qui précède « Voici les messages LinkedIn » : les fichiers se placent entre les deux
-// un GIF envoyé comme simple fichier : Mail l’affiche en icône (pas d’image figée qui a l’air bloquée)
-const attMime = a => /^image\/gif$/i.test(a.type) || /\.gif$/i.test(a.name) ? 'application/octet-stream' : a.type;
-function emlSplit(T){ const tx = t => typeof t === 'string' ? t : t && t.s != null ? t.s : '';
-  const vi = T.findIndex(t => /Voici les messages LinkedIn/.test(tx(t))); if (vi < 0) return null;
-  for (let i = vi; i >= 0; i--) { const x = tx(T[i]); let p = x.lastIndexOf('-----'); if (p < 0) continue;
-    while (p > 0 && x[p - 1] === '-') p--; const s0 = x.lastIndexOf('\n', p) + 1;
-    const mk = v => typeof T[i] === 'string' ? v : {...T[i], s: v}, A = x.slice(0, s0).replace(/\s+$/, '');
-    return [[...T.slice(0, i), ...(A ? [mk(A + '\n')] : [])], [mk(x.slice(s0)), ...T.slice(i + 1)]]; }
-  return [T.slice(0, vi), T.slice(vi)]; }
 function attEml(k){
   let to, cc, subj, T;
   if (/^mrh\d$/.test(k)) { const N = +k.slice(3), r = mrhRcpt(N); to = r.to; cc = r.cc; subj = mrhSubj(N); T = mrhMailT(N); }
   else { const m = mails().find(x => x.key === k); if (!m) return; to = m.to; cc = m.nocc ? ((st.S.ccx || {})[k] || '') : emails(st.S.cc).filter(x => !emails(m.to).includes(x)).join(', '); subj = m.subj; T = m.T; }
-  const F = ATT[k] || [], IM = [], AT = F, id = Date.now().toString(36);
-  IM.forEach((a, i) => a.cid = 'img' + i + '.' + id + '@storm');
-  const post = ((/^mrh\d$/.test(k) ? mrhOf(+k.slice(3)).post : /^collab_/.test(k) && st.D.collab ? procOf(k.slice(7), st.D.collab).post : '') || '').trim();
+  // Le GIF part dans un .zip : partout (Mail, Outlook, PC, Mac) il apparaît comme un fichier à ouvrir, jamais comme une image figée.
+  const RH = /^mrh\d$/.test(k), F0 = ATT[k] || [], isGif = a => /gif/i.test(a.type + ' ' + a.name), G = RH ? F0.filter(isGif) : [], IM = [], id = Date.now().toString(36);
+  const zipName = G.length ? G[0].name.replace(/\.gif$/i, '') + '.zip' : '', AT = [...(G.length ? [{name: zipName, type: 'application/zip', b64: u8b64(zipBytes(Object.fromEntries(G.map(a => [a.name, b64u8(a.b64)]))))}] : []), ...F0.filter(a => !G.includes(a))];
+  const imgs = IM.map(a => `<br><img src="cid:${a.cid}" alt="${esc(a.name)}" style="max-width:600px;height:auto">`).join('') + (IM.length ? '<br>' : '');
+  const post = ((RH ? mrhOf(+k.slice(3)).post : /^collab_/.test(k) && st.D.collab ? procOf(k.slice(7), st.D.collab).post : '') || '').trim();
   const pi = post ? T.findIndex(t => t && typeof t === 'object' && typeof t.v === 'string' && t.v.trim() === post) : -1;
-  const imgs = IM.map(a => `<br><img src="cid:${a.cid}" alt="${esc(a.name)}" style="max-width:600px;height:auto">`).join('') + (IM.length && pi >= 0 ? '<br>' : '');
-  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + (pi >= 0 ? toRich(T.slice(0, pi + 1)) + imgs + toRich(T.slice(pi + 1)) : toRich(T) + imgs) + '</body></html>';
+  const body = pi >= 0 ? toRich(T.slice(0, pi + 1)) + imgs + toRich(T.slice(pi + 1)) : toRich(T) + imgs;
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + body + '</body></html>', TT = T;
   const B = ['m' + id, 'r' + id, 'a' + id], L = [];
-  const SP = /^mrh\d$/.test(k) && AT.length ? emlSplit(T) : null;
-  if (SP) { const alt = (Tx, b) => [`--${B[0]}`, `Content-Type: multipart/alternative; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(toText(Tx))), `--${b}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + toRich(Tx) + '</body></html>')), `--${b}--`, ''];
-    L.push('MIME-Version: 1.0', 'X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: ' + emails(to).join(', '), ...(emails(cc).length ? ['Cc: ' + emails(cc).join(', ')] : []), 'Subject: ' + hdrEnc(subj), `Content-Type: multipart/mixed; boundary="${B[0]}"`, '', ...alt(SP[0], 'p' + id));
-    AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${attMime(a)}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: ${attMime(a) === a.type ? 'inline' : 'attachment'}; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
-    L.push(...alt(SP[1], 'q' + id), `--${B[0]}--`, ''); }
-  else {
   L.push('MIME-Version: 1.0', 'X-Unsent: 1', 'Date: ' + new Date().toUTCString(), 'To: ' + emails(to).join(', '), ...(emails(cc).length ? ['Cc: ' + emails(cc).join(', ')] : []), 'Subject: ' + hdrEnc(subj),
     `Content-Type: multipart/mixed; boundary="${B[0]}"`, '', `--${B[0]}`, `Content-Type: multipart/related; boundary="${B[1]}"`, '', `--${B[1]}`, `Content-Type: multipart/alternative; boundary="${B[2]}"`, '',
-    `--${B[2]}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(toText(T))),
+    `--${B[2]}`, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(toText(TT))),
     `--${B[2]}`, 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(html)), `--${B[2]}--`, '');
-  IM.forEach(a => L.push(`--${B[1]}`, `Content-Type: ${a.type}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-ID: <${a.cid}>`, `Content-Disposition: inline; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
+  IM.forEach(a => L.push(`--${B[1]}`, `Content-Type: ${a.type || 'image/gif'}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-ID: <${a.cid}>`, `Content-Disposition: inline; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
   L.push(`--${B[1]}--`, '');
-  AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${attMime(a)}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
-  L.push(`--${B[0]}--`, ''); }
+  AT.forEach(a => L.push(`--${B[0]}`, `Content-Type: ${a.type}; name="${a.name.replace(/"/g, '')}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename*=${fnEnc(a.name)}`, '', wrap76(a.b64)));
+  L.push(`--${B[0]}--`, '');
   const url = URL.createObjectURL(new Blob([L.join('\r\n')], {type: 'message/rfc822'})), a = document.createElement('a');
   a.href = url; a.download = (subj || 'mail').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]+/g, ' ').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.eml'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   delete ATT[k]; attShow(k);
@@ -1933,17 +1921,20 @@ function calXLSX(go){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = TT + (' - ' + calPerLab(per)) + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Fichier Excel téléchargé');
 }
+function zipBytes(files){ zipStore.raw = true; try { const all = zipStore(files), n = all.reduce((t, x) => t + x.length, 0), out = new Uint8Array(n); let o = 0; all.forEach(x => { out.set(x, o); o += x.length; }); return out; } finally { zipStore.raw = false; } }
+const u8b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
 function zipStore(files){ const enc = new TextEncoder(), T = zipStore.t || (zipStore.t = Array.from({length: 256}, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
   const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
   const parts = [], cen = []; let off = 0; const d = new Date(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   const hd = (n, f) => { const b = new DataView(new ArrayBuffer(n)); f(b); return new Uint8Array(b.buffer); };
-  for (const [name, txt] of Object.entries(files)) { const nm = enc.encode(name), data = enc.encode(txt), c = crc(data);
+  for (const [name, txt] of Object.entries(files)) { const nm = enc.encode(name), data = typeof txt === 'string' ? enc.encode(txt) : txt, c = crc(data);
     const lh = hd(30, b => { b.setUint32(0, 0x04034b50, true); b.setUint16(4, 20, true); b.setUint16(6, 0x0800, true); b.setUint16(8, 0, true); b.setUint16(10, tm, true); b.setUint16(12, dt, true); b.setUint32(14, c, true); b.setUint32(18, data.length, true); b.setUint32(22, data.length, true); b.setUint16(26, nm.length, true); b.setUint16(28, 0, true); });
     parts.push(lh, nm, data);
     cen.push(hd(46, b => { b.setUint32(0, 0x02014b50, true); b.setUint16(4, 20, true); b.setUint16(6, 20, true); b.setUint16(8, 0x0800, true); b.setUint16(10, 0, true); b.setUint16(12, tm, true); b.setUint16(14, dt, true); b.setUint32(16, c, true); b.setUint32(20, data.length, true); b.setUint32(24, data.length, true); b.setUint16(28, nm.length, true); b.setUint32(42, off, true); }), nm);
     off += 30 + nm.length + data.length; }
   const cs = cen.reduce((s, x) => s + x.length, 0);
-  return new Blob([...parts, ...cen, hd(22, b => { b.setUint32(0, 0x06054b50, true); b.setUint16(8, Object.keys(files).length, true); b.setUint16(10, Object.keys(files).length, true); b.setUint32(12, cs, true); b.setUint32(16, off, true); })]); }
+  const all = [...parts, ...cen, hd(22, b => { b.setUint32(0, 0x06054b50, true); b.setUint16(8, Object.keys(files).length, true); b.setUint16(10, Object.keys(files).length, true); b.setUint32(12, cs, true); b.setUint32(16, off, true); })]; if (zipStore.raw) return all; return new Blob(all); }
 const calShort = u => { try { const x = new URL(u); return /linkedin\.com$/i.test(x.hostname) ? x.origin + x.pathname.replace(/\/+$/, '') : u; } catch (e) { return u; } };
 function calSaveLink(id){ const v = ($('#callkin') || {}).value || '', u = v.trim(), e = calArr().find(x => x.id === id); if (!e) return false;
   if (u && !/^https?:\/\/\S+$/i.test(u)) { toast('Colle un lien qui commence par https://'); return false; }
