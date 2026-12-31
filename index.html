@@ -18,7 +18,7 @@ addEventListener('unhandledrejection', e => { const r = e.reason; window.__storm
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: outil de travail calme et rapide, phrases courtes, zéro décor inutile.
    IDEA: un bureau d'expédition : à gauche on dépose les liens, à droite le mail se rédige tout seul.
@@ -72,7 +72,7 @@ input:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 
 .hd input{border:0;background:transparent;padding:8px 0;min-height:40px;font-weight:600}
 .hd input:focus{box-shadow:none}
 .hd .ro{padding:8px 0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
-.body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;flex:1;max-height:520px;overflow-y:auto}
+.body{font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;flex:1;max-height:520px;overflow-y:auto}
 .body mark.men{background:var(--men);font-weight:400}
 .body mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 .body .ph{background:var(--ph);color:var(--phink);border-radius:4px;padding:0 3px;font-weight:600}
@@ -836,7 +836,7 @@ function toast(msg, onUndo){
   t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), onUndo ? 7000 : 2200);
 }
 const link = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}">${u}</a>`);
-const toRich = T => '<div style="font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-size:13px;font-weight:normal;color:#000">' +
+const toRich = T => '<div style="font-family:Inter,\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-size:12px;font-weight:normal;color:#000">' +
   T.map(t => { if (typeof t === 'string') return link(t); const h = t.s != null ? link(t.s) : t.v != null ? (t.m ? `<span style="background-color:#e3dbf7">${esc(t.v)}</span>` : link(t.v)) : esc(`[${t.p}]`); return t.b ? '<b>' + h + '</b>' : h; }).join('').replace(/\n/g, '<br>') + '</div>';
 async function copyRich(T, msgOk){
   const html = toRich(T), text = toText(T);
@@ -967,7 +967,7 @@ function renderVeille(){
         <button class="add" data-act="add" data-id="${v.id}">+ Ajouter un lien</button>
         <div class="status" id="stt-${v.id}"></div></div>`).join('')}
     </aside><div class="wall${M.length===1?' one':''}">${VON().map((v,i) => winHTML(M[i], `<span class="code">${v.code}</span>${esc(v.name)}`)).join('')}</div></div>
-    <p class="note">« Ouvrir dans Mail » remplit les destinataires et l’objet, et copie le texte mis en forme (Helvetica Neue 13, mentions en violet) : colle-le dans le mail avec ⌘V.</p>`;
+    <p class="note">« Ouvrir dans Mail » remplit les destinataires et l’objet, et copie le texte mis en forme (Inter 12, mentions en violet) : colle-le dans le mail avec ⌘V.</p>`;
 }
 function renderRH(){
   const a = APPROCHES.find(x => x.id === st.D.rh.appr) || APPROCHES[3];
@@ -1253,7 +1253,7 @@ function renderMsg(){
           <button class="add" data-act="mfill" data-id="b" data-i="${i}" style="margin:0">✎ Modifier cette variante</button></div>`).join('')}
       </div>
     </aside><div class="wall">${win('a', 'Message 1 · manager')}${win('b', 'Message 2 · équipe RH')}</div></div>
-    <p class="note">« Copier le message » copie le texte en Helvetica Neue 13 : colle-le où tu veux avec ⌘V.</p>`;
+    <p class="note">« Copier le message » copie le texte en Inter 12 : colle-le où tu veux avec ⌘V.</p>`;
 }
 const SUBJ_LIST = g => g === 'Veille Matin' ? VEILLE.map(m => [m.id, 'Objet · ' + m.code + ' ' + m.name, m.subject])
   : g === 'RH Mercredi' ? [['rh', 'Objet · mail à l’équipe', RH_SUBJECT], ['rhc', 'Objet · mail au manager mentionné (Senior)', RH_SUBJECT]]
